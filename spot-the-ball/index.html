@@ -56,9 +56,9 @@
   <aside>
     <h2>1. Find the ball</h2>
     <ol class="hint steps">
-      <li>Load the whole game image (not cropped). Use the full-size image if you have it. With the engine on, players are found for you and the steps below are optional overrides.</li>
-      <li>With <b>Player's eyes</b> on, tap between the eyes of each player going for the ball. Use the magnifier to tap precisely.</li>
-      <li>Press <b>Read face direction</b>. The orange dot is the best-tested pick and the orange ellipses are the 50% and 80% zones. The first press needs internet.</li>
+      <li>Load the whole game image (not cropped). Use the full-size image if you have it. Players are found for you; the steps below are for checking and fixing.</li>
+      <li>The board finds the players' faces and gives the Best pick by itself. Check the eye marks: tap a wrong one to remove it, and tap between the eyes of any player it missed. The pick updates after each tap. Finding faces needs internet.</li>
+      <li>The orange dot is the best-tested pick and the orange ellipses are the 50% and 80% zones. <b>Read face direction</b> re-reads the faces if you want to.</li>
     </ol>
     <div class="row">
       <button data-mode="eye" class="on">Player's eyes</button>
@@ -206,16 +206,80 @@ function faceGuess() {
   const topY = Math.min(...marks.eyes.map(e => e.y)) * 3336;
   return { X: Math.round(SHRINK * (mid + FACE.a + FACE.b * lean) + (1 - SHRINK) * MODEL.x), Y: Math.round(topY * MODEL.ratio), lean, found: found.length };
 }
-document.getElementById('faceBtn').onclick = async function () {
+async function readFaces() {
+  const btn = document.getElementById('faceBtn');
   if (!img || !marks.eyes.length) { marks.faces = 'noeyes'; draw(); return; }
-  this.disabled = true; this.textContent = 'Reading faces…';
+  btn.disabled = true; btn.textContent = 'Reading faces…';
   try {
     const lm = await getLandmarker();
     const tries = [[320, 0], [240, 0], [160, 0], [160, -60], [120, 0]];
     marks.faces = marks.eyes.map(e => { for (const [h, oy] of tries) { const f = readFace(lm, e, h, oy); if (f) return f; } return null; });
   } catch (err) { console.error(err); marks.faces = 'error'; }
-  this.disabled = false; this.textContent = 'Read face direction'; draw();
-};
+  btn.disabled = false; btn.textContent = 'Read face direction'; draw();
+}
+document.getElementById('faceBtn').onclick = readFaces;
+let faceTimer = null;
+function readFacesSoon() { clearTimeout(faceTimer); faceTimer = setTimeout(readFaces, 400); }
+
+// Finding players without taps. The face model only sees faces that fill a decent share of its input, so the
+// image is scanned whole and then in overlapping halves and thirds. On the 28 past rounds this found both
+// players in 22; the rest need a tap.
+let scanner = null, autoState = null, lastScan = [];
+async function getScanner() {
+  if (scanner) return scanner;
+  const { FaceLandmarker, FilesetResolver } = await import(MP + '/vision_bundle.mjs');
+  const files = await FilesetResolver.forVisionTasks(MP + '/wasm');
+  scanner = await FaceLandmarker.createFromOptions(files, {
+    baseOptions: { modelAssetPath: MP_MODEL }, runningMode: 'IMAGE', numFaces: 6, minFaceDetectionConfidence: 0.2 });
+  return scanner;
+}
+function scanFaces(sc) {
+  const k = img.naturalWidth / 4416, out = [];
+  for (const T of [4416, 2208, 1472, 1104]) {
+    const step = T / 2;
+    for (let y0 = 0; y0 < Math.max(1, 3336 - T / 2); y0 += step) for (let x0 = 0; x0 < Math.max(1, 4416 - T / 2); x0 += step) {
+      const tw = Math.min(T, 4416 - x0), th = Math.min(T, 3336 - y0), s = tw / 640;
+      const c = document.createElement('canvas'); c.width = 640; c.height = Math.round(th / s);
+      const g = c.getContext('2d'); g.imageSmoothingQuality = 'high';
+      g.drawImage(img, x0 * k, y0 * k, tw * k, th * k, 0, 0, c.width, c.height);
+      for (const f of sc.detect(c).faceLandmarks) {
+        const x = (f[33].x + f[263].x) / 2 * c.width * s + x0, y = (f[33].y + f[263].y) / 2 * c.height * s + y0;
+        const size = Math.hypot((f[234].x - f[454].x) * c.width, (f[234].y - f[454].y) * c.height) * s;
+        const same = out.find(o => Math.hypot(o.x - x, o.y - y) < Math.max(120, 0.8 * Math.max(o.size, size)));
+        if (!same) out.push({ x, y, size, n: 1 }); else same.n++;
+      }
+    }
+  }
+  return out;
+}
+// Keep real heads only. On the 28 past rounds every false face (crowd, shirt folds, sky) was seen by at most 2 of
+// the overlapping scans, and nearly every real player by 3 or more; anything over 500 px across was false too.
+// A player it isn't sure of is left for a tap rather than guessed. Of the rest, the two players going for the
+// ball are the pair closest together and nearest the middle of the picture.
+function chooseDuel(fs) {
+  fs = fs.filter(f => f.n >= 3 && f.size >= 60 && f.size <= 500);
+  if (fs.length <= 2) return fs;
+  let best = null, bestScore = Infinity;
+  for (let i = 0; i < fs.length; i++) for (let j = i + 1; j < fs.length; j++) {
+    const a = fs[i], b = fs[j];
+    const sc = Math.hypot(a.x - b.x, a.y - b.y) + Math.hypot((a.x + b.x) / 2 - 2208, (a.y + b.y) / 2 - 1668);
+    if (sc < bestScore) { bestScore = sc; best = [a, b]; }
+  }
+  return best;
+}
+async function autoFind() {
+  if (!img || engineOn) return;
+  const mine = img;
+  autoState = 'finding'; draw();
+  try {
+    lastScan = scanFaces(await getScanner());
+    const found = chooseDuel(lastScan);
+    if (img !== mine || marks.eyes.length) { autoState = null; draw(); return; }
+    marks.eyes = found.map(f => ({ x: f.x / 4416, y: f.y / 3336 }));
+    autoState = { found: found.length };
+    if (found.length) await readFaces(); else draw();
+  } catch (err) { console.error(err); autoState = 'error'; draw(); }
+}
 // The engine runs on a local server (spot-the-ball-engine/server.py). Without it the board stays in browser mode.
 const API = new URLSearchParams(location.search).get('api') || '';
 let engineOn = false, engineId = null, engRes = null, heatImg = null, forImg = null, engBusy = false, engTimer = null, imgSrc = null;
@@ -389,7 +453,7 @@ document.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => {
 
 function loadImage(src) {
   const im = new Image();
-  im.onload = () => { img = im; marks = { lines: [], judged: null, mine: null, eyes: [], vlines: [] }; magPin = null; pending = null; engRes = null; engineId = null; fit(); draw(); if (engineOn) engineUpload(); };
+  im.onload = () => { img = im; marks = { lines: [], judged: null, mine: null, eyes: [], vlines: [] }; magPin = null; pending = null; engRes = null; engineId = null; autoState = null; fit(); draw(); if (engineOn) engineUpload(); else autoFind(); };
   imgSrc = src; im.src = src;
 }
 document.getElementById('file').onchange = e => {
@@ -432,7 +496,13 @@ cv.addEventListener('pointerdown', e => {
       if (Math.hypot(p.x - pending.x, p.y - pending.y) > 0.01) { marks.vlines.push({ a: pending, b: p }); if (marks.vlines.length > 2) marks.vlines.shift(); if (marks.vlines.length === 2) engineSoon(); }
       pending = null;
     }
-  } else if (mode === 'eye') { marks.eyes.push(p); marks.faces = null; engineSoon(); }
+  } else if (mode === 'eye') {
+    // Tapping an existing eye mark removes it, so a wrongly found face can be fixed with one tap.
+    const hit = marks.eyes.findIndex(e => Math.hypot((e.x - p.x) * 4416, (e.y - p.y) * 3336) < 110);
+    if (hit >= 0) marks.eyes.splice(hit, 1); else marks.eyes.push(p);
+    marks.faces = null; autoState = autoState && autoState.found !== undefined ? { found: autoState.found, edited: true } : autoState;
+    if (engineOn) engineSoon(); else if (marks.eyes.length) readFacesSoon();
+  }
   else if (mode === 'judged') marks.judged = p;
   else if (mode === 'mine') marks.mine = p;
   draw();
@@ -662,10 +732,19 @@ function pickLine() {
   if (marks.eyes.length) return `<div class="pick">Pick so far: X ${MODEL.x}, Y ${Math.round(Math.min(...marks.eyes.map(e => e.y)) * 3336 * MODEL.ratio)}. Press Read face direction to refine it.</div>`;
   return `<div class="pick">Tap between the eyes of each player going for the ball.</div>`;
 }
+function autoText() {
+  if (autoState === 'finding') return `<span class="hint">Finding the players' faces…</span><br>`;
+  if (autoState === 'error') return `<span style="color:var(--red)">Couldn't load the face model to find players. It needs internet. Tap each player's eyes instead.</span><br>`;
+  if (!autoState || autoState.found === undefined) return '';
+  if (autoState.edited) return `<span class="hint">Players adjusted by you.</span><br>`;
+  if (autoState.found === 0) return `<span style="color:var(--red)">No faces found automatically. Tap between the eyes of each player going for the ball.</span><br>`;
+  if (autoState.found === 1) return `<span style="color:var(--red)">Found only 1 player automatically. Tap between the eyes of the other player going for the ball.</span><br>`;
+  return `<span class="hint">Found ${autoState.found} players automatically (the eye marks). Wrong one? Tap it to remove it. Missing one? Tap their eyes.</span><br>`;
+}
 function eyeText() {
-  if (!marks.eyes.length) return '';
+  if (!marks.eyes.length) return autoText();
   const topY = Math.round(Math.min(...marks.eyes.map(e => e.y)) * 3336);
-  return `Trained guess from eyes: <b>X ${MODEL.x}, Y ${Math.round(topY * MODEL.ratio)}</b>. The green box is where about two in three past Judges' Positions fell. In testing, this guess missed by 170 to 250 px (median). Winners were within 6 px.<br>` + faceText();
+  return autoText() + `Trained guess from eyes: <b>X ${MODEL.x}, Y ${Math.round(topY * MODEL.ratio)}</b>. The green box is where about two in three past Judges' Positions fell. In testing, this guess missed by 170 to 250 px (median). Winners were within 6 px.<br>` + faceText();
 }
 function faceText() {
   if (marks.faces === 'noeyes') return `<span style="color:var(--red)">Tap each player's eyes first, then read face direction.</span><br>`;
