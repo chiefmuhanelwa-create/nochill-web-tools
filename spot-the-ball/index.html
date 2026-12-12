@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spot the Ball — Study Board</title>
+<style>
+  :root { --bg:#14161a; --panel:#1e2128; --line:#2d313a; --text:#e8e8e8; --muted:#9aa0aa; --gold:#e3b341; --red:#ff5a5a; --green:#3ddc84; --blue:#4da3ff; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui, sans-serif; background:var(--bg); color:var(--text); }
+  header { padding:12px 16px; border-bottom:1px solid var(--line); display:flex; gap:12px; align-items:center; flex-wrap:wrap; }
+  header h1 { font-size:18px; margin:0 12px 0 0; }
+  main { display:grid; grid-template-columns: 1fr 320px; gap:0; min-height:calc(100vh - 56px); }
+  @media (max-width: 900px) { main { grid-template-columns: 1fr; } }
+  #stage { position:relative; overflow:auto; background:#0c0d10; }
+  canvas { display:block; cursor:crosshair; touch-action:none; }
+  aside { background:var(--panel); border-left:1px solid var(--line); padding:14px; overflow:auto; }
+  h2 { font-size:14px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); margin:18px 0 8px; }
+  button, select, input[type=file]::file-selector-button { background:#2a2e37; color:var(--text); border:1px solid #3a3f4a; border-radius:6px; padding:7px 10px; font-size:13px; cursor:pointer; }
+  button.on { background:var(--gold); color:#111; border-color:var(--gold); }
+  button.danger { border-color:#663; }
+  .row { display:flex; gap:6px; flex-wrap:wrap; align-items:center; margin-bottom:6px; }
+  .hint { color:var(--muted); font-size:13px; line-height:1.45; }
+  .stat { font-size:13px; line-height:1.6; }
+  .stat b { color:var(--gold); }
+  ul { padding-left:18px; margin:4px 0; font-size:13px; }
+  li { margin-bottom:4px; }
+  .legend span { display:inline-block; width:10px; height:10px; border-radius:50%; margin-right:5px; vertical-align:middle; }
+  #mag { position:fixed; width:180px; height:180px; border:2px solid var(--gold); border-radius:50%; pointer-events:none; display:none; overflow:hidden; z-index:5; }
+  #mag canvas { cursor:none; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Spot the Ball — Study Board</h1>
+  <input type="file" id="file" accept="image/*">
+  <button id="zoomBtn">Magnifier: off</button>
+  <span class="hint">Tip: you can also paste an image (Ctrl/Cmd+V).</span>
+</header>
+<main>
+  <div id="stage"><canvas id="cv" width="900" height="600"></canvas></div>
+  <aside>
+    <h2>1. What are you marking?</h2>
+    <div class="row">
+      <button data-mode="line" class="on">Sight line</button>
+      <button data-mode="judged">Judges' ball (past round)</button>
+      <button data-mode="mine">My entry (past round)</button>
+    </div>
+    <div class="row">
+      <label class="hint">Line strength
+        <select id="weight">
+          <option value="3">3 — eyes clearly locked on ball</option>
+          <option value="2" selected>2 — head turned towards it</option>
+          <option value="1">1 — body / leg / arm / stick direction</option>
+        </select>
+      </label>
+    </div>
+    <p class="hint">Sight line: tap between the player's eyes, then tap anywhere along where they are looking. Do one line per player who is watching the ball.</p>
+    <div class="row">
+      <button id="undo">Undo last</button>
+      <button id="clear" class="danger">Clear image marks</button>
+    </div>
+
+    <h2>2. Where the lines say the ball is</h2>
+    <div class="legend hint">
+      <div><span style="background:var(--gold)"></span>Lines meet (raw)</div>
+      <div><span style="background:var(--green)"></span>Adjusted by past judges</div>
+      <div><span style="background:var(--red)"></span>Judges' ball (past)</div>
+      <div><span style="background:var(--blue)"></span>My entry (past)</div>
+    </div>
+    <div id="result" class="stat"></div>
+
+    <h2>3. Save as a past round</h2>
+    <p class="hint">Once a result is out, load that image, draw the sight lines, mark the judges' ball and your own entry, then save. Each saved round teaches the board how the judges lean.</p>
+    <div class="row">
+      <button id="save">Save round</button>
+    </div>
+
+    <h2>What past rounds show</h2>
+    <div id="history" class="stat"></div>
+    <ul id="rounds"></ul>
+    <div class="row">
+      <button id="export">Export data</button>
+      <label><input type="file" id="import" accept="application/json" style="display:none"><button id="importBtn">Import data</button></label>
+    </div>
+  </aside>
+</main>
+<div id="mag"><canvas id="magcv" width="180" height="180"></canvas></div>
+
+<script>
+const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+const magEl = document.getElementById('mag'), magcv = document.getElementById('magcv'), mctx = magcv.getContext('2d');
+let img = null, mode = 'line', pending = null, magOn = false;
+// Coordinates are stored as fractions of image width/height so rounds with different image sizes can be compared.
+let marks = { lines: [], judged: null, mine: null };
+const STORE = 'stb_rounds_v1';
+let rounds = JSON.parse(localStorage.getItem(STORE) || '[]');
+
+document.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => {
+  document.querySelectorAll('[data-mode]').forEach(x => x.classList.remove('on'));
+  b.classList.add('on'); mode = b.dataset.mode; pending = null; draw();
+});
+
+function loadImage(src) {
+  const im = new Image();
+  im.onload = () => { img = im; marks = { lines: [], judged: null, mine: null }; pending = null; fit(); draw(); };
+  im.src = src;
+}
+document.getElementById('file').onchange = e => {
+  const f = e.target.files[0]; if (!f) return;
+  const r = new FileReader(); r.onload = () => loadImage(r.result); r.readAsDataURL(f);
+};
+window.addEventListener('paste', e => {
+  const item = [...e.clipboardData.items].find(i => i.type.startsWith('image/'));
+  if (!item) return;
+  const r = new FileReader(); r.onload = () => loadImage(r.result); r.readAsDataURL(item.getAsFile());
+});
+
+function fit() {
+  if (!img) return;
+  const maxW = document.getElementById('stage').clientWidth || 900;
+  const scale = Math.min(1, maxW / img.width);
+  cv.width = Math.round(img.width * scale); cv.height = Math.round(img.height * scale);
+}
+window.addEventListener('resize', () => { fit(); draw(); });
+
+function toNorm(e) {
+  const r = cv.getBoundingClientRect();
+  return { x: (e.clientX - r.left) / r.width, y: (e.clientY - r.top) / r.height };
+}
+const px = p => ({ x: p.x * cv.width, y: p.y * cv.height });
+
+cv.addEventListener('pointerdown', e => {
+  if (!img) return;
+  const p = toNorm(e);
+  if (mode === 'line') {
+    if (!pending) { pending = p; }
+    else {
+      const w = +document.getElementById('weight').value;
+      if (Math.hypot(p.x - pending.x, p.y - pending.y) > 0.005) marks.lines.push({ a: pending, b: p, w });
+      pending = null;
+    }
+  } else if (mode === 'judged') marks.judged = p;
+  else if (mode === 'mine') marks.mine = p;
+  draw();
+});
+cv.addEventListener('pointermove', e => { if (img) { hover = toNorm(e); draw(); magnify(e); } });
+cv.addEventListener('pointerleave', () => { hover = null; magEl.style.display = 'none'; draw(); });
+let hover = null;
+
+document.getElementById('zoomBtn').onclick = function () { magOn = !magOn; this.textContent = 'Magnifier: ' + (magOn ? 'on' : 'off'); this.classList.toggle('on', magOn); };
+function magnify(e) {
+  if (!magOn || !img) { magEl.style.display = 'none'; return; }
+  const p = toNorm(e), z = 4, s = 180;
+  magEl.style.display = 'block';
+  magEl.style.left = (e.clientX + 20) + 'px'; magEl.style.top = (e.clientY - s - 20) + 'px';
+  const sx = p.x * img.width - s / (2 * z) * (img.width / cv.width);
+  const sy = p.y * img.height - s / (2 * z) * (img.height / cv.height);
+  const sw = s / z * (img.width / cv.width), sh = s / z * (img.height / cv.height);
+  mctx.clearRect(0, 0, s, s);
+  mctx.drawImage(img, sx, sy, sw, sh, 0, 0, s, s);
+  mctx.strokeStyle = '#e3b341'; mctx.beginPath(); mctx.moveTo(s/2, 0); mctx.lineTo(s/2, s); mctx.moveTo(0, s/2); mctx.lineTo(s, s/2); mctx.stroke();
+}
+
+document.getElementById('undo').onclick = () => {
+  if (pending) pending = null;
+  else if (mode === 'judged') marks.judged = null;
+  else if (mode === 'mine') marks.mine = null;
+  else marks.lines.pop();
+  draw();
+};
+document.getElementById('clear').onclick = () => { marks = { lines: [], judged: null, mine: null }; pending = null; draw(); };
+
+// Weighted least squares: the point with the smallest weighted squared perpendicular distance to every sight line.
+// Works in pixel-aspect space so a tall or wide image doesn't distort the geometry.
+function converge(lines) {
+  if (lines.length < 2) return null;
+  const ar = img ? img.width / img.height : 1;
+  let A = 0, B = 0, C = 0, bx = 0, by = 0;
+  for (const L of lines) {
+    const ax = L.a.x * ar, ay = L.a.y, dx = (L.b.x - L.a.x) * ar, dy = L.b.y - L.a.y;
+    const n = Math.hypot(dx, dy), ux = dx / n, uy = dy / n;
+    const m11 = 1 - ux * ux, m12 = -ux * uy, m22 = 1 - uy * uy, w = L.w;
+    A += w * m11; B += w * m12; C += w * m22;
+    bx += w * (m11 * ax + m12 * ay); by += w * (m12 * ax + m22 * ay);
+  }
+  const det = A * C - B * B;
+  if (Math.abs(det) < 1e-9) return null;
+  const x = (C * bx - B * by) / det, y = (A * by - B * bx) / det;
+  // A line pointing away from the answer means that player is looking somewhere else; flag it rather than trust the point blindly.
+  const behind = lines.filter(L => ((x - L.a.x * ar) * (L.b.x - L.a.x) * ar + (y - L.a.y) * (L.b.y - L.a.y)) < 0).length;
+  let spread = 0, wsum = 0;
+  for (const L of lines) {
+    const ax = L.a.x * ar, ay = L.a.y, dx = (L.b.x - L.a.x) * ar, dy = L.b.y - L.a.y, n = Math.hypot(dx, dy);
+    spread += L.w * Math.abs((x - ax) * dy - (y - ay) * dx) / n; wsum += L.w;
+  }
+  return { x: x / ar, y, behind, spread: spread / wsum };
+}
+
+function bias() {
+  const usable = rounds.filter(r => r.pred && r.judged);
+  if (!usable.length) return null;
+  const dx = usable.map(r => r.judged.x - r.pred.x), dy = usable.map(r => r.judged.y - r.pred.y);
+  const mean = a => a.reduce((s, v) => s + v, 0) / a.length;
+  return { dx: mean(dx), dy: mean(dy), n: usable.length };
+}
+
+function dot(p, color, r = 7) {
+  const q = px(p);
+  ctx.beginPath(); ctx.arc(q.x, q.y, r, 0, Math.PI * 2);
+  ctx.fillStyle = color; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = '#000'; ctx.stroke();
+}
+
+function draw() {
+  ctx.clearRect(0, 0, cv.width, cv.height);
+  if (!img) {
+    ctx.fillStyle = '#9aa0aa'; ctx.font = '16px system-ui';
+    ctx.fillText('Load or paste a competition image to start.', 20, 40);
+    renderSide(null); return;
+  }
+  ctx.drawImage(img, 0, 0, cv.width, cv.height);
+  const colors = { 1: 'rgba(255,255,255,.55)', 2: 'rgba(255,220,120,.85)', 3: 'rgba(255,170,0,1)' };
+  for (const L of marks.lines) {
+    const a = px(L.a), b = px(L.b), dx = b.x - a.x, dy = b.y - a.y, n = Math.hypot(dx, dy);
+    const far = 4000;
+    ctx.strokeStyle = colors[L.w]; ctx.lineWidth = L.w;
+    ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(a.x + dx / n * far, a.y + dy / n * far); ctx.stroke();
+    ctx.beginPath(); ctx.arc(a.x, a.y, 4, 0, Math.PI * 2); ctx.fillStyle = colors[L.w]; ctx.fill();
+  }
+  if (pending) {
+    dot(pending, '#fff', 5);
+    if (hover) { const a = px(pending), b = px(hover); ctx.setLineDash([6, 6]); ctx.strokeStyle = '#fff'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); ctx.setLineDash([]); }
+  }
+  const c = converge(marks.lines), bz = bias();
+  if (c) {
+    const q = px(c), rad = Math.max(10, c.spread * cv.height);
+    ctx.beginPath(); ctx.arc(q.x, q.y, rad, 0, Math.PI * 2); ctx.strokeStyle = 'rgba(227,179,65,.6)'; ctx.lineWidth = 1.5; ctx.stroke();
+    dot(c, '#e3b341');
+    if (bz) dot({ x: c.x + bz.dx, y: c.y + bz.dy }, '#3ddc84');
+  }
+  if (marks.judged) dot(marks.judged, '#ff5a5a');
+  if (marks.mine) dot(marks.mine, '#4da3ff');
+  renderSide(c, bz);
+}
+
+const pct = v => (v * 100).toFixed(1) + '%';
+function renderSide(c, bz) {
+  const el = document.getElementById('result');
+  if (!img) { el.innerHTML = ''; }
+  else if (!c) el.innerHTML = `<span class="hint">Draw at least 2 sight lines. You have ${marks.lines.length}.</span>`;
+  else {
+    let h = `Lines meet at <b>${pct(c.x)}</b> across, <b>${pct(c.y)}</b> down.<br>`;
+    h += `Lines used: ${marks.lines.length}. Disagreement circle: ${pct(c.spread)} of image height — smaller means the players agree.<br>`;
+    if (c.behind) h += `<span style="color:var(--red)">${c.behind} line(s) point away from this spot. That player is probably watching something else — undo or lower their strength.</span><br>`;
+    if (bz) h += `Adjusted by ${bz.n} past round(s): <b>${pct(c.x + bz.dx)}</b> across, <b>${pct(c.y + bz.dy)}</b> down.`;
+    else h += `<span class="hint">No saved rounds yet, so there's no judges' adjustment.</span>`;
+    el.innerHTML = h;
+  }
+  renderHistory();
+}
+
+function thumb() {
+  const t = document.createElement('canvas'), s = 160 / img.width;
+  t.width = 160; t.height = Math.round(img.height * s);
+  t.getContext('2d').drawImage(img, 0, 0, t.width, t.height);
+  return { src: t.toDataURL('image/jpeg', 0.6), ar: img.width / img.height };
+}
+
+document.getElementById('save').onclick = () => {
+  if (!img) return alert('Load an image first.');
+  if (!marks.judged) return alert("Mark the judges' ball first. Rounds without the judges' answer can't teach the board anything.");
+  const c = converge(marks.lines);
+  const name = prompt('Name this round (e.g. week 3, Jan):', 'Round ' + (rounds.length + 1));
+  if (name === null) return;
+  rounds.push({ name, date: new Date().toISOString().slice(0, 10), lines: marks.lines, judged: marks.judged, mine: marks.mine, pred: c ? { x: c.x, y: c.y } : null, spread: c ? c.spread : null, thumb: thumb() });
+  localStorage.setItem(STORE, JSON.stringify(rounds));
+  draw();
+};
+
+function dist(a, b, ar) { return Math.hypot((a.x - b.x) * ar, a.y - b.y); }
+
+function renderHistory() {
+  const h = document.getElementById('history'), ul = document.getElementById('rounds');
+  ul.innerHTML = '';
+  if (!rounds.length) { h.innerHTML = '<span class="hint">No rounds saved yet.</span>'; return; }
+  const withPred = rounds.filter(r => r.pred);
+  const withMine = rounds.filter(r => r.mine);
+  let s = `Rounds saved: <b>${rounds.length}</b><br>`;
+  if (withPred.length) {
+    const errs = withPred.map(r => dist(r.pred, r.judged, r.thumb.ar));
+    const avg = errs.reduce((a, b) => a + b, 0) / errs.length;
+    s += `Lines-meet point was off the judges by <b>${pct(avg)}</b> of image height on average.<br>`;
+    const bz = bias();
+    const horiz = bz.dx > 0.005 ? 'right' : bz.dx < -0.005 ? 'left' : 'no clear side';
+    const vert = bz.dy > 0.005 ? 'lower' : bz.dy < -0.005 ? 'higher' : 'no clear height';
+    s += `Judges usually land: <b>${horiz}</b>, <b>${vert}</b> than where the lines meet.<br>`;
+    if (withPred.length < 5) s += `<span class="hint">Under 5 rounds — treat this lean as a guess, not a pattern.</span><br>`;
+  }
+  if (withMine.length) {
+    const errs = withMine.map(r => dist(r.mine, r.judged, r.thumb.ar));
+    s += `Your own entries were off by <b>${pct(errs.reduce((a, b) => a + b, 0) / errs.length)}</b> on average.`;
+    const both = withMine.filter(r => r.pred);
+    if (both.length) {
+      const better = both.filter(r => dist(r.pred, r.judged, r.thumb.ar) < dist(r.mine, r.judged, r.thumb.ar)).length;
+      s += `<br>The lines beat your eye in <b>${better} of ${both.length}</b> rounds.`;
+    }
+  }
+  h.innerHTML = s;
+  rounds.forEach((r, i) => {
+    const li = document.createElement('li');
+    const e = r.pred ? ' — lines off by ' + pct(dist(r.pred, r.judged, r.thumb.ar)) : '';
+    li.innerHTML = `${r.name} (${r.date})${e} <button data-i="${i}">delete</button>`;
+    li.querySelector('button').onclick = () => { if (confirm('Delete ' + r.name + '?')) { rounds.splice(i, 1); localStorage.setItem(STORE, JSON.stringify(rounds)); draw(); } };
+    ul.appendChild(li);
+  });
+}
+
+document.getElementById('export').onclick = () => {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(rounds)], { type: 'application/json' }));
+  a.download = 'spot-the-ball-rounds.json'; a.click();
+};
+document.getElementById('importBtn').onclick = () => document.getElementById('import').click();
+document.getElementById('import').onchange = e => {
+  const f = e.target.files[0]; if (!f) return;
+  f.text().then(t => { rounds = JSON.parse(t); localStorage.setItem(STORE, JSON.stringify(rounds)); draw(); });
+};
+
+draw();
+</script>
+</body>
+</html>
