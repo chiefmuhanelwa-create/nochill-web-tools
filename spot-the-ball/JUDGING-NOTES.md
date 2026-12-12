@@ -116,3 +116,5 @@ Scripts are in `study/`. They need `pip install mediapipe opencv-python-headless
 **Best method now:** X = players' midpoint + 51 + 1143 × average face lean. Y = 0.544 × highest eye's Y.
 
 **Competition 29 with it:** the face lean is −0.13 (green bib) and −0.74 (orange). That gives X 1812, Y 799. Caution: the lean of −0.43 is past anything in rounds 12–28 (−0.39 to +0.30), and it was read from a phone screenshot, not the full image. The nearest case is Competition 28, where the judges went directly above the left player. On Competition 29, that would be X 2073.
+
+**On the board:** tap each player's eyes, then press "Read face direction". The board loads the same MediaPipe face model in the browser, which needs internet the first time. It draws each face's lean and an orange guess. On Competition 28 it read the same leans as the study (−0.063 and −0.720). On the Competition 29 phone screenshot it read −0.12 and −0.80, which gives X 1783, Y 799. The Python study got X 1812 from the same screenshot, so small images move the answer by about 30 px.
