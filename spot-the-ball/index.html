@@ -46,6 +46,7 @@
       <button data-mode="line" class="on">Sight line</button>
       <button data-mode="judged">Judges' ball (past round)</button>
       <button data-mode="mine">My entry (past round)</button>
+      <button data-mode="eye">Player's eyes</button>
     </div>
     <div class="row">
       <label class="hint">Line strength
@@ -56,6 +57,7 @@
         </select>
       </label>
     </div>
+    <p class="hint">Player's eyes: tap between the eyes of each player going for the ball. The board then shows the height band learnt from 25 past competitions.</p>
     <p class="hint">Sight line: tap between the player's eyes, then tap anywhere along where they are looking. Do one line per player who is watching the ball.</p>
     <div class="row">
       <button id="undo">Undo last</button>
@@ -98,7 +100,11 @@ let img = null, mode = 'line', pending = null, magOn = false, pastOn = true;
 const PAST = [[1,2809,1472],[2,1965,1002],[3,1897,1416],[4,2210,1469],[5,2329,1034],[6,2534,1116],[7,2026,915],[8,2180,1402],[10,2605,1132],[12,2280,1216],[14,2275,1128],[15,2331,861],[16,2493,1009],[17,2143,975],[18,2150,903],[19,2178,650],[20,2031,1315],[21,2296,1063],[22,2241,1196],[23,2062,1412],[24,2095,1203],[25,2369,1011],[26,2177,1208],[27,2152,867],[28,2112,1288]];
 document.getElementById('pastBtn').onclick = function () { pastOn = !pastOn; this.textContent = 'Past winning spots: ' + (pastOn ? 'on' : 'off'); this.classList.toggle('on', pastOn); draw(); };
 // Coordinates are stored as fractions of image width/height so rounds with different image sizes can be compared.
-let marks = { lines: [], judged: null, mine: null };
+let marks = { lines: [], judged: null, mine: null, eyes: [] };
+// Eye positions marked on the 25 published game images (between-the-eyes point, 4416 x 3336 scale).
+// Tested leave-one-out: the Judges' Position sat 923 px (sd 203) above the highest eye; X stayed near 2238 (sd 204).
+const EYES_TRAINED = {"1":[[1325,2210],[2185,2010]],"2":[[1987,2318],[2826,2420]],"3":[[2340,2274],[3400,2473]],"4":[[1546,2164],[2451,2473]],"5":[[1678,2120],[2076,2186]],"6":[[1788,2142],[2340,2031]],"7":[[1744,2031],[2363,2473]],"8":[[1413,2296],[2076,2098]],"10":[[1788,2362],[2782,2451]],"12":[[1811,2120],[2407,2296]],"14":[[1744,2318],[2363,2274]],"15":[[1899,2208],[2451,2009]],"16":[[2641,2076],[3157,2098]],"17":[[1921,2076],[2495,2517]],"18":[[1568,1965],[2230,1877]],"19":[[1921,1943],[2429,1766]],"20":[[1678,2009],[2274,2318]],"21":[[2009,2031],[2517,2164]],"22":[[2230,1987],[2716,1965]],"23":[[2009,2252],[2716,1965]],"24":[[2009,2120],[2672,2186]],"25":[[1612,1766],[2243,1899],[2804,2031]],"26":[[1921,2009],[2495,2009]],"27":[[2120,1766],[2650,1766]],"28":[[2120,2100],[2790,2100]]};
+const MODEL = { above: 923, aboveSd: 203, x: 2238, xSd: 204 };
 const STORE = 'stb_rounds_v1';
 let rounds = JSON.parse(localStorage.getItem(STORE) || '[]');
 
@@ -109,7 +115,7 @@ document.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => {
 
 function loadImage(src) {
   const im = new Image();
-  im.onload = () => { img = im; marks = { lines: [], judged: null, mine: null }; pending = null; fit(); draw(); };
+  im.onload = () => { img = im; marks = { lines: [], judged: null, mine: null, eyes: [] }; pending = null; fit(); draw(); };
   im.src = src;
 }
 document.getElementById('file').onchange = e => {
@@ -146,7 +152,8 @@ cv.addEventListener('pointerdown', e => {
       if (Math.hypot(p.x - pending.x, p.y - pending.y) > 0.005) marks.lines.push({ a: pending, b: p, w });
       pending = null;
     }
-  } else if (mode === 'judged') marks.judged = p;
+  } else if (mode === 'eye') marks.eyes.push(p);
+  else if (mode === 'judged') marks.judged = p;
   else if (mode === 'mine') marks.mine = p;
   draw();
 });
@@ -172,10 +179,11 @@ document.getElementById('undo').onclick = () => {
   if (pending) pending = null;
   else if (mode === 'judged') marks.judged = null;
   else if (mode === 'mine') marks.mine = null;
+  else if (mode === 'eye') marks.eyes.pop();
   else marks.lines.pop();
   draw();
 };
-document.getElementById('clear').onclick = () => { marks = { lines: [], judged: null, mine: null }; pending = null; draw(); };
+document.getElementById('clear').onclick = () => { marks = { lines: [], judged: null, mine: null, eyes: [] }; pending = null; draw(); };
 
 // Weighted least squares: the point with the smallest weighted squared perpendicular distance to every sight line.
 // Works in pixel-aspect space so a tall or wide image doesn't distort the geometry.
@@ -253,6 +261,14 @@ function draw() {
       ctx.fillStyle = '#fff'; ctx.font = '10px system-ui'; ctx.fillText(c, q.x + 6, q.y - 4);
     }
   }
+  if (marks.eyes.length) {
+    for (const e of marks.eyes) dot(e, '#ffffff', 5);
+    const topY = Math.min(...marks.eyes.map(e => e.y)) * 3336;
+    const band = (y0, y1, x0, x1, col) => { ctx.fillStyle = col; ctx.fillRect(x0 / 4416 * cv.width, y0 / 3336 * cv.height, (x1 - x0) / 4416 * cv.width, (y1 - y0) / 3336 * cv.height); };
+    // One standard deviation each way: about two in three past Judges' Positions fell inside this box.
+    band(topY - MODEL.above - MODEL.aboveSd, topY - MODEL.above + MODEL.aboveSd, MODEL.x - MODEL.xSd, MODEL.x + MODEL.xSd, 'rgba(61,220,132,.18)');
+    dot({ x: MODEL.x / 4416, y: (topY - MODEL.above) / 3336 }, '#3ddc84', 6);
+  }
   if (marks.judged) dot(marks.judged, '#ff5a5a');
   if (marks.mine) dot(marks.mine, '#4da3ff');
   renderSide(c, bz);
@@ -262,10 +278,10 @@ const pct = v => (v * 100).toFixed(1) + '%';
 function renderSide(c, bz) {
   const el = document.getElementById('result');
   if (!img) { el.innerHTML = ''; }
-  else if (!c) el.innerHTML = `<span class="hint">Draw at least 2 sight lines. You have ${marks.lines.length}.</span>`;
+  else if (!c) el.innerHTML = eyeText() + `<span class="hint">Draw at least 2 sight lines for the lines-meet point. You have ${marks.lines.length}.</span>`;
   else {
     const X = Math.round(c.x * 4416), Y = Math.round(c.y * 3336);
-    let h = `Lines meet at <b>X ${X}, Y ${Y}</b> (${pct(c.x)} across, ${pct(c.y)} down).<br>`;
+    let h = eyeText() + `Lines meet at <b>X ${X}, Y ${Y}</b> (${pct(c.x)} across, ${pct(c.y)} down).<br>`;
     h += `<span class="hint">X/Y are on Dream Drive's 4416 × 3336 scale. Your image must be the whole game image, not cropped.</span><br>`;
     if (X < 1897 || X > 2809 || Y < 650 || Y > 1472) h += `<span style="color:var(--red)">X ${X}, Y ${Y} is outside every past Judges' Position (X 1897–2809, Y 650–1472). Check your lines.</span><br>`;
     h += `Lines used: ${marks.lines.length}. Disagreement circle: ${pct(c.spread)} of image height — smaller means the players agree.<br>`;
@@ -275,6 +291,12 @@ function renderSide(c, bz) {
     el.innerHTML = h;
   }
   renderHistory();
+}
+
+function eyeText() {
+  if (!marks.eyes.length) return '';
+  const topY = Math.round(Math.min(...marks.eyes.map(e => e.y)) * 3336);
+  return `Trained guess from eyes: <b>X ${MODEL.x}, Y ${topY - MODEL.above}</b>. The green box is where about two in three past Judges' Positions fell. In testing, this guess missed by 236 px (median). Winners were within 6 px.<br>`;
 }
 
 function thumb() {

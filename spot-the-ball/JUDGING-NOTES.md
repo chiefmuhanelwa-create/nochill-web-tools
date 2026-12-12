@@ -57,3 +57,19 @@ The judges themselves disagree by 120–750 pixels within one round. So:
 ## Training the board
 
 Each result page has the game image with the Judges' Position on it, in an interactive viewer. To train the board, screenshot the whole image from a result page (not cropped), load it, draw the sight lines, and mark the Judges' Position as "Judges' ball". 25 rounds are available.
+
+## Training results (all 25 published competitions)
+
+I marked the point between each player's eyes on all 25 game images, then tested each competition as if it were new, using only the other 24. Competitions 1–17 had the judges' cross printed on the image, so those weren't marked blind. 18–28 were.
+
+| Method | Median miss | Mean miss |
+|---|---|---|
+| Average of past Judges' Positions | 289 px | 267 px |
+| Past average X, and Y = 923 px above the highest eye | **236 px** | 260 px |
+| Eye positions for left–right as well | 252 px | 295 px |
+
+- **Height:** the Judges' Position sat 923 px above the highest player's eyes on average (spread ±203 px). This is the one thing in the image that helped.
+- **Left–right:** where the players stand did not help. The judges follow who is attacking the ball and where they look, not the middle of the players.
+- **The gap:** the best method misses by about 236 px. Winners were within 6 px. No model built from 25 rounds closes that gap.
+
+The images themselves are not stored in this repo. They belong to Dream Drive. Only the eye coordinates are kept, inside `index.html`.
