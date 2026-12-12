@@ -35,6 +35,10 @@
   .badge { display:inline-block; background:#2a2e37; border:1px solid #3a3f4a; border-radius:12px; padding:2px 8px; font-size:12px; margin:2px 4px 2px 0; }
   table.tk { width:100%; border-collapse:collapse; font-size:13px; } table.tk td, table.tk th { padding:3px 6px; border-bottom:1px solid var(--line); text-align:right; }
   blockquote { margin:4px 0 6px; padding-left:8px; border-left:2px solid #3a3f4a; color:var(--muted); font-size:12px; }
+  table.tk tr.tkrow { cursor:pointer; } table.tk tr.tkrow:hover, table.tk tr.sel { background:#2a2e37; }
+  #magRead { position:absolute; left:0; right:0; bottom:8px; text-align:center; font:12px system-ui; color:#fff; text-shadow:0 0 3px #000; }
+  #mag.pinned { position:fixed; right:340px; bottom:16px; left:auto !important; top:auto !important; width:240px; height:240px; border-radius:8px; }
+  @media (max-width: 900px) { #mag.pinned { right:12px; } }
 </style>
 </head>
 <body>
@@ -54,7 +58,7 @@
     <ol class="hint steps">
       <li>Load the whole game image (not cropped). Use the full-size image if you have it. With the engine on, players are found for you and the steps below are optional overrides.</li>
       <li>With <b>Player's eyes</b> on, tap between the eyes of each player going for the ball. Use the magnifier to tap precisely.</li>
-      <li>Press <b>Read face direction</b>. The orange dot is the best-tested pick and the orange rings are the sweet spot. The first press needs internet.</li>
+      <li>Press <b>Read face direction</b>. The orange dot is the best-tested pick and the orange ellipses are the 50% and 80% zones. The first press needs internet.</li>
     </ol>
     <div class="row">
       <button data-mode="eye" class="on">Player's eyes</button>
@@ -71,6 +75,11 @@
         <button data-mode="line">Sight line</button>
         <button data-mode="judged">Judges' ball (past round)</button>
         <button data-mode="mine">My entry (past round)</button>
+      </div>
+      <p class="hint">True vertical: the engine looks for poles, posts and fence uprights. If it can't find enough, or gets it wrong, tap along two things that stand straight up in real life (two taps per line). They override it.</p>
+      <div class="row">
+        <button data-mode="vline">Mark true vertical (2 lines)</button>
+        <button id="vclear">Clear vertical</button>
       </div>
       <div class="row">
         <label class="hint">Line strength
@@ -89,16 +98,27 @@
       <div><span style="background:var(--green)"></span>Adjusted by past judges</div>
       <div><span style="background:var(--red)"></span>Judges' ball (past)</div>
       <div><span style="background:var(--blue)"></span>My entry (past)</div>
-      <div><span style="background:#ff9f1c"></span>Best pick, with sweet-spot rings</div>
+      <div><span style="background:#ff9f1c"></span>Best pick. Solid orange: 50% zone. Dashed: 80% zone.</div>
+      <div><span style="background:rgba(255,159,28,.35)"></span>Gaze cones</div>
+      <div><span style="background:#fff"></span>Tickets #1–#N</div>
       <div><span style="background:#c77dff"></span>Judges' Position, comps 1–28 (from result pages)</div>
     </div>
+    <div class="row">
+      <label class="hint">Tickets <select id="nTk"><option>1</option><option>3</option><option selected>5</option><option>10</option><option>16</option></select></label>
+      <label class="hint">Spread <select id="tkMode">
+        <option value="sniper" selected>Sniper cluster</option>
+        <option value="spine">Vertical spine scout</option>
+        <option value="spread">Wide spread (engine)</option>
+      </select></label>
+      <label class="hint">Hit radius <select id="tkR"><option value="5">5 px</option><option value="6" selected>6 px</option></select></label>
+    </div>
     <div id="result" class="stat"></div>
+    <div id="tickets" class="stat"></div>
 
     <h2>AI reasoning &amp; judge panel</h2>
     <div class="row">
       <button id="heatBtn" class="on">Heatmap: on</button>
       <button id="forBtn">Forensic layer: off</button>
-      <label class="hint">Tickets <select id="nTk"><option>1</option><option>3</option><option selected>5</option><option>10</option><option>16</option></select></label>
     </div>
     <div id="engine" class="stat"></div>
 
@@ -117,7 +137,8 @@
     </div>
   </aside>
 </main>
-<div id="mag"><canvas id="magcv" width="180" height="180"></canvas></div>
+<div id="mag"><canvas id="magcv" width="180" height="180"></canvas><div id="magRead"></div></div>
+<script src="packer.js"></script>
 
 <script>
 const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
@@ -128,7 +149,7 @@ let img = null, mode = 'eye', pending = null, magOn = false, pastOn = false;
 let PAST = [[1,2809,1472],[2,1965,1002],[3,1897,1416],[4,2210,1469],[5,2329,1034],[6,2534,1116],[7,2026,915],[8,2180,1402],[9,2022,1026],[10,2605,1132],[11,2317,1324],[12,2280,1216],[13,2572,913],[14,2275,1128],[15,2331,861],[16,2493,1009],[17,2143,975],[18,2150,903],[19,2178,650],[20,2031,1315],[21,2296,1063],[22,2241,1196],[23,2062,1412],[24,2095,1203],[25,2369,1011],[26,2177,1208],[27,2152,867],[28,2112,1288]];
 document.getElementById('pastBtn').onclick = function () { pastOn = !pastOn; this.textContent = 'Past winning spots: ' + (pastOn ? 'on' : 'off'); this.classList.toggle('on', pastOn); draw(); };
 // Coordinates are stored as fractions of image width/height so rounds with different image sizes can be compared.
-let marks = { lines: [], judged: null, mine: null, eyes: [] };
+let marks = { lines: [], judged: null, mine: null, eyes: [], vlines: [] };
 // Eye positions marked on the 25 published game images (between-the-eyes point, 4416 x 3336 scale).
 // Over 28 rounds the Judges' Y was 0.544 x the highest eye's Y (sd 0.094). A ratio, not a fixed gap, because
 // judges lift less when the players already sit high in the frame. X stayed near 2245 (sd 211).
@@ -216,17 +237,23 @@ async function engineUpload() {
   engineRun(false);
 }
 // Tapped eyes override detection: every tap re-runs the engine on those heads.
+let engSeq = 0;
 async function engineRun(useTaps) {
   if (!engineOn || !engineId) return;
+  // Only the latest request may land: a slow automatic run must not overwrite eyes tapped after it started.
+  const seq = ++engSeq;
   engBusy = true; renderEngine();
   const fd = new FormData();
   fd.append('id', engineId);
   fd.append('heads', useTaps && marks.eyes.length ? JSON.stringify(marks.eyes.map(e => [e.x * 4416, e.y * 3336])) : '');
   fd.append('tickets', document.getElementById('nTk').value);
+  fd.append('vlines', marks.vlines.length === 2 ? JSON.stringify(marks.vlines.map(L => [L.a.x * 4416, L.a.y * 3336, L.b.x * 4416, L.b.y * 3336])) : '');
   try {
     const r = await fetch(API + '/api/predict', { method: 'POST', body: fd });
-    engRes = r.ok ? await r.json() : null;
-  } catch (e) { engRes = null; }
+    const res = r.ok ? await r.json() : null;
+    if (seq !== engSeq) return;
+    engRes = res;
+  } catch (e) { if (seq !== engSeq) return; engRes = null; }
   engBusy = false;
   if (engRes) {
     if (!useTaps) {
@@ -245,39 +272,108 @@ const toggle = (id, label, get, set) => document.getElementById(id).onclick = fu
 toggle('heatBtn', 'Heatmap', () => showHeat, v => showHeat = v);
 toggle('forBtn', 'Forensic layer', () => showFor, v => showFor = v);
 toggle('gridBtn', 'Grid', () => showGrid, v => showGrid = v);
-document.getElementById('nTk').onchange = () => { renderEngine(); draw(); };
-function tickets() { return engRes ? engRes.tickets[document.getElementById('nTk').value] : []; }
-function ticketText() { return tickets().map((t, i) => `${i + 1},${t.x},${t.y},${t.from_centre_px}`).join('\n'); }
-function copyTickets() { navigator.clipboard && navigator.clipboard.writeText('ticket,x,y,px_from_centre\n' + ticketText()); }
+for (const id of ['nTk', 'tkMode', 'tkR']) document.getElementById(id).onchange = () => { magPin = null; renderSide(converge(marks.lines), bias()); draw(); };
+const val = id => document.getElementById(id).value;
+// The pick both modes share: the engine's when it runs, else the face-direction guess.
+function currentPick() {
+  if (engRes) return [engRes.pred[0], engRes.pred[1]];
+  const fg = faceGuess();
+  return fg && !fg.none ? [fg.X, fg.Y] : null;
+}
+// True vertical: two marked lines win, then the engine's finding, then the screen's.
+function upVec() {
+  if (marks.vlines.length === 2) {
+    const L = marks.vlines.map(l => [l.a.x * 4416, l.a.y * 3336, l.b.x * 4416, l.b.y * 3336]);
+    const c = l => [l[1] - l[3], l[2] - l[0], l[0] * l[3] - l[2] * l[1]];
+    const a = c(L[0]), b = c(L[1]), v = [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+    const p = currentPick() || [2208, 1100];
+    let d = Math.abs(v[2]) < 1e-9 ? [v[0], v[1]] : [v[0] / v[2] - p[0], v[1] / v[2] - p[1]];
+    const n = Math.hypot(d[0], d[1]) || 1; d = [d[0] / n, d[1] / n];
+    return d[1] < 0 ? d : [-d[0], -d[1]];
+  }
+  return engRes && engRes.vertical ? engRes.vertical.up : [0, -1];
+}
+// Zones are shaped and sized from leave-one-out misses on the 28 past rounds: the engine's own when it runs,
+// the face guess's in browser mode (scripts/build_judge_brain.py writes both into rounds_db.json).
+function currentZones() {
+  const p = currentPick();
+  if (!p) return null;
+  if (engRes && engRes.zones) return engRes.zones;
+  const z = DB && DB.badge && DB.badge.browser_zone;
+  if (!z) return null;
+  const out = {};
+  for (const k of ['50', '80']) out[k] = { cx: p[0], cy: p[1], a: z.axes[0] * z.q[k], b: z.axes[1] * z.q[k], angle_deg: z.angle_deg };
+  return out;
+}
+function sigmaUp() { return engRes ? engRes.sigma_hu[1] : (DB && DB.badge && DB.badge.browser_zone ? DB.badge.browser_zone.sigma_xy[1] : 190); }
+function tickets() {
+  const p = currentPick();
+  if (!p) return [];
+  const n = +val('nTk'), mode = val('tkMode'), r = +val('tkR'), z = currentZones();
+  let pts;
+  if (mode === 'spread' && engRes) pts = engRes.tickets[n].map(t => [t.x, t.y]);
+  else if (mode === 'spine') pts = Packer.round(Packer.spinePack(p, n, sigmaUp(), upVec()));
+  else pts = Packer.hexPack(p, n, r, z ? z['50'] : null);
+  const first = pts[0];
+  return pts.map(([x, y]) => ({ x: Math.round(x), y: Math.round(y), d1: Math.round(Math.hypot(x - first[0], y - first[1]) * 10) / 10 }));
+}
+function ticketCsv() { return 'ticket,x,y,px_from_ticket_1\n' + tickets().map((t, i) => `${i + 1},${t.x},${t.y},${t.d1}`).join('\n'); }
+function copyTickets() { navigator.clipboard && navigator.clipboard.writeText(ticketCsv()); }
 function csvTickets() {
   const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob(['ticket,x,y,px_from_centre\n' + ticketText()], { type: 'text/csv' }));
+  a.href = URL.createObjectURL(new Blob([ticketCsv()], { type: 'text/csv' }));
   a.download = 'spot-the-ball-tickets.csv'; a.click();
+}
+function renderTickets() {
+  const el = document.getElementById('tickets'), tk = tickets();
+  if (!tk.length) { el.innerHTML = ''; return; }
+  const mode = val('tkMode'), r = +val('tkR'), L = Packer.intLattice(r);
+  let h = `<b>${tk.length} ticket${tk.length > 1 ? 's' : ''}</b> `;
+  if (mode === 'sniper') h += `<span class="hint">Sniper cluster: whole-pixel hex grid ${L.a} px apart, rows ${L.h} px apart, so every point inside the block is within ${L.R.toFixed(2)} px of a ticket.</span>`;
+  else if (mode === 'spine') h += `<span class="hint">Vertical spine: evenly spaced along true vertical, ±1.2 × ${Math.round(sigmaUp())} px (the tested up–down spread).</span>`;
+  else h += engRes ? `<span class="hint">Wide spread: probability-weighted clusters across the 90% region.</span>` : `<span style="color:var(--red)">Wide spread needs the engine. Showing Sniper cluster.</span>`;
+  h += `<table class="tk"><tr><th>#</th><th>X</th><th>Y</th><th>px from #1</th></tr>` +
+    tk.map((t, i) => `<tr class="tkrow${magPin === i ? ' sel' : ''}" data-i="${i}"><td>${i + 1}</td><td>${t.x}</td><td>${t.y}</td><td>${t.d1}</td></tr>`).join('') + '</table>';
+  h += `<span class="hint">Tap a row to see that ticket at 1:1 in the magnifier. Tap it again to close.</span>`;
+  el.innerHTML = h;
+  el.querySelectorAll('tr.tkrow').forEach(tr => tr.onclick = () => { const i = +tr.dataset.i; magPin = magPin === i ? null : i; pinMag(); renderTickets(); });
 }
 function renderEngine() {
   const st = document.getElementById('engStatus'), el = document.getElementById('engine');
   st.textContent = engineOn ? `Engine: on (${DB ? DB.rounds.length : 28} past rounds)` : 'Engine: off (browser mode)';
   const b = DB && DB.badge;
   const n = document.getElementById('nTk').value;
-  let h = b ? `<span class="badge">Leave-one-out on ${b.rounds} rounds: median miss ${b.median_px} px</span><span class="badge">best round ${b.best_px} px</span><span class="badge">best of ${n} tickets: median ${b.best_of[n]} px</span><span class="badge">winners: within 6 px</span><br>` : '';
+  const mk = { sniper: 'sniper', spine: 'spine', spread: 'spread' }[val('tkMode')];
+  const bm = b && b.modes && b.modes[mk] && b.modes[mk][n];
+  let h = b ? `<span class="badge">Leave-one-out on ${b.rounds} rounds: median miss ${b.median_px} px</span>` + (b.median_x_px ? `<span class="badge">left–right ${b.median_x_px} px · up–down ${b.median_y_px} px</span>` : '') + `<span class="badge">best round ${b.best_px} px</span>` + (bm ? `<span class="badge">${n} tickets, ${mk}: closest median ${bm.median_px} px, within 6 px in ${bm.within_6} of ${b.rounds}</span>` : `<span class="badge">best of ${n} tickets: median ${b.best_of[n]} px</span>`) + `<span class="badge">winners: within 6 px</span><br>` : '';
   if (!engineOn) {
     el.innerHTML = h + `<span class="hint">Start the engine for automatic players, the heatmap, the 90% ellipse and spread tickets: in <b>spot-the-ball-engine</b> run <b>uvicorn server:app</b> and open localhost:8000. Browser mode still reads faces.</span>`;
     return;
   }
   if (engBusy) { el.innerHTML = h + '<span class="hint">Engine working…</span>'; return; }
   if (!engRes) { el.innerHTML = h + '<span class="hint">Load an image.</span>'; return; }
-  const r = engRes, a = r.archetype;
-  h += `<div class="card"><b>${a.label}</b>` + (a.advantage_margin_px ? ` — the player whose head is ${a.advantage_margin_px} px higher is treated as first to the ball.` : '') + '<br>';
-  h += `Players: ${r.players.length} (${r.players.map(p => p.src).join(', ')}). Tap eyes to override.<br>`;
-  if (r.ball_radius_px) h += `Ball at this depth: about <b>${Math.round(2 * r.ball_radius_px)} px</b> across (size-5 ball scaled by the players' bodies).<br>`;
-  h += `90% zone: ${Math.round(2 * r.ellipse.a)} × ${Math.round(2 * r.ellipse.b)} px, tilted ${Math.round(r.ellipse.angle_deg)}°.</div>`;
-  h += `<b>Tickets (${n})</b> <button onclick="copyTickets()">Copy</button> <button onclick="csvTickets()">CSV</button>`;
-  h += `<table class="tk"><tr><th>#</th><th>X</th><th>Y</th><th>px from centre</th></tr>` + tickets().map((t, i) => `<tr><td>${i + 1}</td><td>${t.x}</td><td>${t.y}</td><td>${t.from_centre_px}</td></tr>`).join('') + '</table>';
-  h += `<div class="card"><b>Most similar past rounds</b>`;
-  for (const nb of r.neighbours) {
-    h += `<div>Comp ${nb.comp}` + (nb.judge ? ` — judges at X ${nb.judge[0]}, Y ${nb.judge[1]}` : '') + (nb.offset_rule ? ` · rule: ${nb.offset_rule.replace(/_/g, ' ')}` : '') + '</div>';
+  const r = engRes, a = r.archetype, m = a.metrics || {};
+  h += `<div class="card"><b>${a.label}</b><br>`;
+  if (m.head_height_gap_heads !== undefined) h += `Head-height gap ${m.head_height_gap_heads} heads` + (m.gaze_convergence_deg !== undefined ? ` · gaze convergence ${m.gaze_convergence_deg}°` : '') + (m.torso_tilt_deg ? ` · torso tilt ${m.torso_tilt_deg.map(v => v === null ? '–' : v + '°').join(' / ')}` : '') + '<br>';
+  if (r.ball_radius_px) h += `Ball at the players' depth: radius <b>${Math.round(r.ball_radius_px)} px</b> (size-5 ball scaled from each face's width and height in a native 512 × 512 crop).<br>`;
+  const dom = r.players.slice().sort((p, q) => q.dominance - p.dominance)[0];
+  if (r.players.length > 1) h += `Dominant attacker: player at X ${Math.round(dom.head[0])} (weight ${dom.dominance}, from head height, head thrown back and torso lean).<br>`;
+  h += `Left–right anchor chosen by leave-one-out: <b>${{ mid: 'between the heads', right: 'right-hand player', high: 'higher head', dom: 'dominance-weighted' }[r.offset_model.anchor]}</b>; height by <b>${r.offset_model.height === 'ratio' ? 'fraction of top head height' : 'ball radii'}</b>.<br>`;
+  const v = r.vertical;
+  if (v) h += `True vertical: ${marks.vlines.length === 2 ? 'your two lines' : v.source}, tilt ${v.tilt_deg}°.<br>`;
+  h += r.players.map((p, i) => p.pose3d ? `Player ${i + 1}: yaw ${p.pose3d.yaw}°, pitch ${p.pose3d.pitch}°, roll ${p.pose3d.roll}°` + (p.mech && p.mech.shoulder_w_px ? `, shoulders ${Math.round(p.mech.shoulder_w_px)} px, neck back ${Math.round(p.mech.neck_ext_deg)}°` : '') : `Player ${i + 1}: face not read`).join('<br>') + '</div>';
+  h += `<div class="card"><b>Judge calibration · leave-one-out</b><br>`;
+  h += `Tested spread: ${Math.round(r.sigma_hu[0])} px left–right, ${Math.round(r.sigma_hu[1])} px up–down (median miss ${Math.round(r.loo_hu_median[0])} / ${Math.round(r.loo_hu_median[1])} px). Zones: 50% ${Math.round(2 * r.zones['50'].a)} × ${Math.round(2 * r.zones['50'].b)} px, 80% ${Math.round(2 * r.zones['80'].a)} × ${Math.round(2 * r.zones['80'].b)} px.<br>`;
+  if (b && b.zone_hits) h += `On past rounds the judges landed inside the 50% zone ${b.zone_hits['50']} times of ${b.rounds}, inside the 80% zone ${b.zone_hits['80']}.<br>`;
+  h += `Gaze cone half-angle ${Math.round(r.cone_deg)}°: half of past players' cones held the judges' spot.</div>`;
+  h += `<div class="card"><b>Nearest past rounds</b> <span class="hint">(by face lean, nod, head height, spacing, head-height gap, neck extension)</span>`;
+  r.neighbours.forEach((nb, i) => {
+    const d = r.neighbour_residuals[i];
+    h += `<div>Comp ${nb.comp}` + (nb.judge ? ` — judges at X ${nb.judge[0]}, Y ${nb.judge[1]}` : '') + ` · engine missed by ΔX ${d[0] > 0 ? '+' : ''}${Math.round(d[0])}, ΔY ${d[1] > 0 ? '+' : ''}${Math.round(d[1])}` + (nb.offset_rule ? ` · rule: ${nb.offset_rule.replace(/_/g, ' ')}` : '') + '</div>';
     for (const q of (nb.quotes || [])) h += `<blockquote>Judge ${q.judge}: “${q.text}”</blockquote>`;
-  }
+  });
+  const sh = r.calibration_shift;
+  h += `Offset applied from these rounds: ΔX ${Math.round(sh[0])}, ΔY ${Math.round(sh[1])}` + (r.weights.calibrator ? '' : ' (leave-one-out set the calibrator to 0: copying neighbours\' misses didn\'t help)') + '.<br>';
   h += `<span class="hint">Lines are word for word from the judging videos' auto-captions.</span></div>`;
   const w = r.weights;
   h += `<span class="hint">Weights learned by leave-one-out: past spots ${w.prior}, gaze ${w.gaze}, height band ${w.height_band}, forensic ${w.forensic}, similar-round calibrator ${w.calibrator}. A weight of 0 means it didn't help in testing.</span>`;
@@ -293,7 +389,7 @@ document.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => {
 
 function loadImage(src) {
   const im = new Image();
-  im.onload = () => { img = im; marks = { lines: [], judged: null, mine: null, eyes: [] }; pending = null; engRes = null; engineId = null; fit(); draw(); if (engineOn) engineUpload(); };
+  im.onload = () => { img = im; marks = { lines: [], judged: null, mine: null, eyes: [], vlines: [] }; magPin = null; pending = null; engRes = null; engineId = null; fit(); draw(); if (engineOn) engineUpload(); };
   imgSrc = src; im.src = src;
 }
 document.getElementById('file').onchange = e => {
@@ -330,38 +426,78 @@ cv.addEventListener('pointerdown', e => {
       if (Math.hypot(p.x - pending.x, p.y - pending.y) > 0.005) marks.lines.push({ a: pending, b: p, w });
       pending = null;
     }
+  } else if (mode === 'vline') {
+    if (!pending) pending = p;
+    else {
+      if (Math.hypot(p.x - pending.x, p.y - pending.y) > 0.01) { marks.vlines.push({ a: pending, b: p }); if (marks.vlines.length > 2) marks.vlines.shift(); if (marks.vlines.length === 2) engineSoon(); }
+      pending = null;
+    }
   } else if (mode === 'eye') { marks.eyes.push(p); marks.faces = null; engineSoon(); }
   else if (mode === 'judged') marks.judged = p;
   else if (mode === 'mine') marks.mine = p;
   draw();
 });
 cv.addEventListener('pointermove', e => { if (img) { hover = toNorm(e); draw(); magnify(e); } });
-cv.addEventListener('pointerleave', () => { hover = null; magEl.style.display = 'none'; draw(); });
+cv.addEventListener('pointerleave', () => { hover = null; if (magPin === null) magEl.style.display = 'none'; draw(); });
 let hover = null;
 
 document.getElementById('zoomBtn').onclick = function () { magOn = !magOn; this.textContent = 'Magnifier: ' + (magOn ? 'on' : 'off'); this.classList.toggle('on', magOn); };
+let magPin = null;
+// Draws the image around grid point (gx, gy) into the magnifier, `z` screen px per image px, with the same
+// overlays as the board (grid, zones, tickets with their hit radius, pick) so small marks can be checked.
+function magDraw(gx, gy, z, s) {
+  magcv.width = magcv.height = s;
+  const ix = gx / 4416 * img.naturalWidth, iy = gy / 3336 * img.naturalHeight, half = s / (2 * z);
+  mctx.imageSmoothingEnabled = z < 2;
+  mctx.clearRect(0, 0, s, s);
+  mctx.drawImage(img, ix - half, iy - half, 2 * half, 2 * half, 0, 0, s, s);
+  const gk = z * img.naturalWidth / 4416, gky = z * img.naturalHeight / 3336;
+  const at = (x, y) => [(x - gx) * gk + s / 2, (y - gy) * gky + s / 2];
+  if (showGrid) {
+    const step = gk > 2 ? 10 : 50;
+    mctx.strokeStyle = 'rgba(255,255,255,.25)'; mctx.lineWidth = 1;
+    for (let x = Math.floor((gx - s / gk) / step) * step; x < gx + s / gk; x += step) { const [u] = at(x, 0); mctx.beginPath(); mctx.moveTo(u, 0); mctx.lineTo(u, s); mctx.stroke(); }
+    for (let y = Math.floor((gy - s / gky) / step) * step; y < gy + s / gky; y += step) { const [, v] = at(0, y); mctx.beginPath(); mctx.moveTo(0, v); mctx.lineTo(s, v); mctx.stroke(); }
+  }
+  const r = +val('tkR');
+  tickets().forEach((t, i) => {
+    const [u, v] = at(t.x, t.y);
+    mctx.beginPath(); mctx.arc(u, v, Math.max(2, r * gk), 0, Math.PI * 2); mctx.strokeStyle = magPin === i ? '#ff9f1c' : 'rgba(255,255,255,.8)'; mctx.lineWidth = 1; mctx.stroke();
+    mctx.fillStyle = '#fff'; mctx.fillRect(u - 1, v - 1, 2, 2);
+    if (r * gk > 6 || magPin === i) { mctx.font = '10px system-ui'; mctx.fillText('#' + (i + 1), u + 3, v - 3); }
+  });
+  mctx.strokeStyle = '#e3b341'; mctx.beginPath(); mctx.moveTo(s / 2, 0); mctx.lineTo(s / 2, s); mctx.moveTo(0, s / 2); mctx.lineTo(s, s / 2); mctx.stroke();
+}
 function magnify(e) {
+  if (magPin !== null) return;
   if (!magOn || !img) { magEl.style.display = 'none'; return; }
-  const p = toNorm(e), z = 4, s = 180;
+  const p = toNorm(e), s = 180, z = 4 * cv.width / img.naturalWidth;
+  magEl.classList.remove('pinned');
   magEl.style.display = 'block';
   magEl.style.left = (e.clientX + 20) + 'px'; magEl.style.top = (e.clientY - s - 20) + 'px';
-  const sx = p.x * img.width - s / (2 * z) * (img.width / cv.width);
-  const sy = p.y * img.height - s / (2 * z) * (img.height / cv.height);
-  const sw = s / z * (img.width / cv.width), sh = s / z * (img.height / cv.height);
-  mctx.clearRect(0, 0, s, s);
-  mctx.drawImage(img, sx, sy, sw, sh, 0, 0, s, s);
-  mctx.strokeStyle = '#e3b341'; mctx.beginPath(); mctx.moveTo(s/2, 0); mctx.lineTo(s/2, s); mctx.moveTo(0, s/2); mctx.lineTo(s, s/2); mctx.stroke();
+  magDraw(p.x * 4416, p.y * 3336, z, s);
+  // Same rounding as every other readout on the board, so the magnifier, eye pins and CSV agree.
+  document.getElementById('magRead').textContent = `X ${Math.round(p.x * 4416)}  Y ${Math.round(p.y * 3336)}`;
 }
-
+// 1:1 = one image pixel per screen pixel, centred on the chosen ticket.
+function pinMag() {
+  const t = tickets()[magPin];
+  if (magPin === null || !t || !img) { magEl.classList.remove('pinned'); magEl.style.display = 'none'; return; }
+  magEl.classList.add('pinned'); magEl.style.display = 'block';
+  magDraw(t.x, t.y, 1, 240);
+  document.getElementById('magRead').textContent = `#${magPin + 1}  X ${t.x}  Y ${t.y}  (1:1)`;
+}
 document.getElementById('undo').onclick = () => {
   if (pending) pending = null;
   else if (mode === 'judged') marks.judged = null;
   else if (mode === 'mine') marks.mine = null;
   else if (mode === 'eye') { marks.eyes.pop(); marks.faces = null; engineSoon(); }
+  else if (mode === 'vline') { marks.vlines.pop(); engineSoon(); }
   else marks.lines.pop();
   draw();
 };
-document.getElementById('clear').onclick = () => { marks = { lines: [], judged: null, mine: null, eyes: [] }; pending = null; engineSoon(); draw(); };
+document.getElementById('vclear').onclick = () => { marks.vlines = []; pending = null; engineSoon(); draw(); };
+document.getElementById('clear').onclick = () => { marks = { lines: [], judged: null, mine: null, eyes: [], vlines: [] }; pending = null; engineSoon(); draw(); };
 
 // Weighted least squares: the point with the smallest weighted squared perpendicular distance to every sight line.
 // Works in pixel-aspect space so a tall or wide image doesn't distort the geometry.
@@ -455,27 +591,42 @@ function draw() {
     // One standard deviation each way: about two in three past Judges' Positions fell inside this box.
     band(topY * (MODEL.ratio - MODEL.ratioSd), topY * (MODEL.ratio + MODEL.ratioSd), MODEL.x - MODEL.xSd, MODEL.x + MODEL.xSd, 'rgba(61,220,132,.18)');
     dot({ x: MODEL.x / 4416, y: topY * MODEL.ratio / 3336 }, '#3ddc84', 6);
+    const pick = currentPick();
+    // Tapered cones: each face's direction, widened to the tested half-angle, run past the pick so where
+    // the players' looks overlap is visible. Drawn in grid units so they don't stretch with the canvas.
+    const cone = engRes ? engRes.cone_deg : (DB && DB.badge && DB.badge.cone_deg) || 18;
     if (Array.isArray(marks.faces)) marks.faces.forEach((f, i) => {
       if (!f) return;
-      const a = px(marks.eyes[i]), n = Math.hypot(f.dx, f.dy) || 1;
-      ctx.strokeStyle = '#ff9f1c'; ctx.lineWidth = 3;
-      ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(a.x + f.dx / n * 60, a.y + f.dy / n * 60); ctx.stroke();
+      const e = marks.eyes[i], ex = e.x * 4416, ey = e.y * 3336, n = Math.hypot(f.dx, f.dy) || 1;
+      const ux = f.dx / n, uy = f.dy / n, L = pick ? 1.4 * Math.hypot(pick[0] - ex, pick[1] - ey) : 1600;
+      const t = Math.tan(cone * Math.PI / 180), w0 = 12;
+      const pts = [[ex - uy * w0, ey + ux * w0], [ex + ux * L - uy * (w0 + L * t), ey + uy * L + ux * (w0 + L * t)],
+                   [ex + ux * L + uy * (w0 + L * t), ey + uy * L - ux * (w0 + L * t)], [ex + uy * w0, ey - ux * w0]];
+      const gr = ctx.createLinearGradient(ex * kx, ey * ky, (ex + ux * L) * kx, (ey + uy * L) * ky);
+      gr.addColorStop(0, 'rgba(255,159,28,.45)'); gr.addColorStop(1, 'rgba(255,159,28,.05)');
+      ctx.fillStyle = gr; ctx.beginPath(); pts.forEach(([x, y], j) => j ? ctx.lineTo(x * kx, y * ky) : ctx.moveTo(x * kx, y * ky)); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = '#ff9f1c'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(ex * kx, ey * ky); ctx.lineTo((ex + ux * L) * kx, (ey + uy * L) * ky); ctx.stroke();
     });
-    const fg = faceGuess();
-    if (engRes) {
-      const e = engRes.ellipse;
-      ctx.save(); ctx.scale(kx, ky); ctx.beginPath(); ctx.ellipse(e.cx, e.cy, e.a, e.b, e.angle_deg * Math.PI / 180, 0, Math.PI * 2);
-      ctx.restore(); ctx.setLineDash([6, 6]); ctx.strokeStyle = 'rgba(255,159,28,.9)'; ctx.lineWidth = 2; ctx.stroke(); ctx.setLineDash([]);
-      tickets().forEach((t, i) => { dot({ x: t.x / 4416, y: t.y / 3336 }, '#ffffff', 4); ctx.fillStyle = '#fff'; ctx.font = '11px system-ui'; ctx.fillText(i + 1, t.x * kx + 6, t.y * ky - 6); });
-      dot({ x: engRes.pred[0] / 4416, y: engRes.pred[1] / 3336 }, '#ff9f1c', 8);
-    } else if (fg && !fg.none) {
-      const q = px({ x: fg.X / 4416, y: fg.Y / 3336 }), k = cv.width / 4416;
-      ctx.strokeStyle = 'rgba(255,159,28,.9)'; ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.arc(q.x, q.y, ZONE.half * k, 0, Math.PI * 2); ctx.stroke();
-      ctx.setLineDash([6, 6]); ctx.beginPath(); ctx.arc(q.x, q.y, ZONE.most * k, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
-      dot({ x: fg.X / 4416, y: fg.Y / 3336 }, '#ff9f1c', 7);
+    const zs = currentZones();
+    if (zs) for (const [k, dash] of [['50', []], ['80', [6, 6]]]) {
+      const e = zs[k];
+      ctx.save(); ctx.scale(kx, ky); ctx.beginPath(); ctx.ellipse(e.cx, e.cy, e.a, e.b, e.angle_deg * Math.PI / 180, 0, Math.PI * 2); ctx.restore();
+      ctx.setLineDash(dash); ctx.strokeStyle = 'rgba(255,159,28,.9)'; ctx.lineWidth = 2; ctx.stroke(); ctx.setLineDash([]);
+    }
+    if (pick) {
+      tickets().forEach((t, i) => {
+        if (i === 0) return;
+        ctx.beginPath(); ctx.arc(t.x * kx, t.y * ky, 2.5, 0, Math.PI * 2); ctx.fillStyle = magPin === i ? '#ff9f1c' : '#fff'; ctx.fill();
+        if (val('tkMode') !== 'sniper') { ctx.font = '11px system-ui'; ctx.fillText('#' + (i + 1), t.x * kx + 5, t.y * ky - 5); }
+      });
+      dot({ x: pick[0] / 4416, y: pick[1] / 3336 }, '#ff9f1c', engRes ? 8 : 7);
     }
   }
+  if (marks.vlines.length) {
+    ctx.strokeStyle = '#4da3ff'; ctx.lineWidth = 2;
+    for (const L of marks.vlines) { const a = px(L.a), b = px(L.b); ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); }
+  }
+  if (mode === 'vline' && pending) dot(pending, '#4da3ff', 5);
   if (marks.judged) dot(marks.judged, '#ff5a5a');
   if (marks.mine) dot(marks.mine, '#4da3ff');
   renderSide(c, bz);
@@ -497,14 +648,17 @@ function renderSide(c, bz) {
     else h += `<span class="hint">No saved rounds yet, so there's no judges' adjustment.</span>`;
     el.innerHTML = h;
   }
+  renderTickets();
   renderHistory();
   renderEngine();
+  if (magPin !== null) pinMag();
 }
 
+const copyBtns = `<button onclick="copyTickets()">Copy</button> <button onclick="csvTickets()">CSV</button>`;
 function pickLine() {
-  if (engRes) return `<div class="pick">Best pick: <b>X ${Math.round(engRes.pred[0])}, Y ${Math.round(engRes.pred[1])}</b> <span class="hint">(engine)</span></div>`;
+  if (engRes) return `<div class="pick">Best pick: <b>X ${Math.round(engRes.pred[0])}, Y ${Math.round(engRes.pred[1])}</b> <span class="hint">(engine)</span> ${copyBtns}</div>`;
   const fg = faceGuess();
-  if (fg && !fg.none) return `<div class="pick">Best pick: <b>X ${fg.X}, Y ${fg.Y}</b></div>`;
+  if (fg && !fg.none) return `<div class="pick">Best pick: <b>X ${fg.X}, Y ${fg.Y}</b> ${copyBtns}</div>`;
   if (marks.eyes.length) return `<div class="pick">Pick so far: X ${MODEL.x}, Y ${Math.round(Math.min(...marks.eyes.map(e => e.y)) * 3336 * MODEL.ratio)}. Press Read face direction to refine it.</div>`;
   return `<div class="pick">Tap between the eyes of each player going for the ball.</div>`;
 }
@@ -519,7 +673,7 @@ function faceText() {
   const fg = faceGuess();
   if (!fg) return '';
   if (fg.none) return `<span style="color:var(--red)">No faces found. Tap nearer the middle of each face, or use the full-size image.</span><br>`;
-  let h = `Face-direction guess: <b>X ${fg.X}, Y ${fg.Y}</b> (orange). Average face lean ${fg.lean.toFixed(2)}. In testing it missed by about 150 px (median), 50 px left–right. Winners were within 6 px.<br>` + (engRes ? '' : `Sweet spot: the solid orange ring held half of past Judges' Positions, the dashed ring 80%. Five real judges sit about 190 px from their own average, so the ring is as tight as the data allows.<br>`);
+  let h = `Face-direction guess: <b>X ${fg.X}, Y ${fg.Y}</b> (orange). Average face lean ${fg.lean.toFixed(2)}. In testing it missed by about 150 px (median), 50 px left–right. Winners were within 6 px.<br>` + (engRes ? '' : `Sweet spot: the solid orange ellipse held half of past Judges' Positions in leave-one-out, the dashed one 80%. Its shape comes from how far left–right versus up–down this guess missed.<br>`);
   if (fg.found < marks.eyes.length) h += `<span style="color:var(--red)">Only ${fg.found} of ${marks.eyes.length} faces read. The guess uses those only.</span><br>`;
   if (fg.lean < FACE.leanMin || fg.lean > FACE.leanMax) h += `<span style="color:var(--red)">This lean is outside anything in the tested rounds (${FACE.leanMin.toFixed(2)} to +${FACE.leanMax.toFixed(2)}). The left–right shift is a stretch.</span><br>`;
   if (img.naturalWidth < 2000) h += `<span class="hint">This image is ${img.naturalWidth} px wide. Faces were read from a small copy. Use the full-size image if you can.</span><br>`;

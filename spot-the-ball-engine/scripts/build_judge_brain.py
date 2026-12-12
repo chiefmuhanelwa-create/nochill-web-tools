@@ -34,6 +34,39 @@ def quotes(text, n=2):
     return out
 
 
+def browser_zone():
+    """The browser-mode face guess's own leave-one-out misses: zone shape (covariance axes and angle) and size
+    (quantiles of those misses), so its ellipse is as honest as the engine's."""
+    import math
+    import numpy as np
+    sys.path.insert(0, os.path.join(os.path.dirname(ROOT), 'spot-the-ball', 'study'))
+    import backtest as B
+    def guess(tr, c):
+        ratio = st.mean(B.J[t][1] / B.top(t) for t in tr)
+        a, b = B.lin([B.lean(t) for t in tr], [B.J[t][0] - B.mid(t) for t in tr])
+        # The board blends 2/3 of the face pick with 1/3 of the past average X (SHRINK in index.html).
+        return 2 / 3 * (B.mid(c) + a + b * B.lean(c)) + 1 / 3 * st.mean(B.J[t][0] for t in tr), ratio * B.top(c)
+    R = []
+    for c in B.cs:
+        g = guess([t for t in B.cs if t != c], c)
+        R.append((B.J[c][0] - g[0], B.J[c][1] - g[1]))
+    R = np.array(R)
+    cov = np.cov(R.T)
+    vals, vecs = np.linalg.eigh(cov)
+    m = np.sqrt(np.einsum('ij,jk,ik->i', R, np.linalg.inv(cov), R))
+    return {'axes': [round(float(math.sqrt(vals[1])), 1), round(float(math.sqrt(vals[0])), 1)],
+            'angle_deg': round(math.degrees(math.atan2(vecs[1][1], vecs[0][1])), 1),
+            'q': {'50': round(float(np.quantile(m, .5)), 3), '80': round(float(np.quantile(m, .8)), 3)},
+            'sigma_xy': [round(float(v), 1) for v in R.std(0)],
+            'median_x_px': round(float(np.median(np.abs(R[:, 0])))), 'median_y_px': round(float(np.median(np.abs(R[:, 1]))))}
+
+
+def engine_cone():
+    import pickle
+    p = os.path.join(ROOT, 'models', 'engine.pkl')
+    return round(pickle.load(open(p, 'rb')).cone_deg, 1) if os.path.exists(p) else None
+
+
 def main():
     names = load_names()
     trans = {int(re.search(r'(\d+)', f).group(1)): os.path.join(RAW, 'transcripts', f)
@@ -55,6 +88,16 @@ def main():
     badge = {'rounds': len(e), 'median_px': round(st.median(e)), 'mean_px': round(st.mean(e)), 'best_px': round(min(e)),
              'best_of': {k: round(st.median(float(b[f'best_of_{k}_tickets_px']) for b in bt.values())) for k in (1, 3, 5, 10, 16)},
              'within_6px': {k: sum(float(b[f'best_of_{k}_tickets_px']) <= 6 for b in bt.values()) for k in (1, 3, 5, 10, 16)}}
+    badge['median_x_px'] = round(st.median(float(b['err_x_px']) for b in bt.values()))
+    badge['median_y_px'] = round(st.median(float(b['err_y_px']) for b in bt.values()))
+    zp = os.path.join(REPORTS, 'backtest_zones.json')
+    if os.path.exists(zp):
+        z = json.load(open(zp))
+        badge['zone_hits'] = {'50': sum(r['in50'] for r in z), '80': sum(r['in80'] for r in z)}
+    mp = os.path.join(REPORTS, 'ticket_modes.json')
+    if os.path.exists(mp):
+        badge['modes'] = json.load(open(mp))
+    badge['browser_zone'], badge['cone_deg'] = browser_zone(), engine_cone()
     db = {'source': 'Dream Drive result pages and judging videos (auto-captions; judges shown as letters)',
           'grid': [4416, 3336], 'badge': badge, 'rounds': rounds}
     json.dump(db, open(OUT, 'w'), indent=1)

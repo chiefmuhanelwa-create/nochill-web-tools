@@ -2,7 +2,7 @@
 
   python -m src.backtest            (writes reports/backtest_results.csv and reports/backtest_plots/)
 """
-import csv, math, os, sys, statistics as st
+import csv, json, math, os, sys, statistics as st
 import cv2
 import numpy as np
 from .config import ROOT, REPORTS, W, H, WIN_RADIUS
@@ -36,7 +36,7 @@ def overlay(row, out, path):
 def main(plots=True):
     rows = load_rows()
     os.makedirs(os.path.join(REPORTS, 'backtest_plots'), exist_ok=True)
-    results = []
+    results, zones = [], []
     for i, r in enumerate(rows):
         train = rows[:i] + rows[i + 1:]
         eng = Engine().fit(train)
@@ -58,13 +58,27 @@ def main(plots=True):
         if plots:
             overlay(r, out, os.path.join(REPORTS, 'backtest_plots', f'comp_{r["comp"]}_comparison.png'))
         res['calibrator_strength'] = eng.lam
+        res['offset_model'] = '/'.join([eng.cfg[0], eng.cfg[1], 'full' if eng.cfg[2] else 'base'])
+        z = out['zones']
+        zones.append({'comp': r['comp'], 'judge': list(r['judge']), 'pred': list(out['pred']), 'zones': z,
+                      'sigma_hu': list(eng.sigma_hu), 'up': list(out['tab']['up']),
+                      'in50': inside(r['judge'], z['50']), 'in80': inside(r['judge'], z['80'])})
         print(f"comp {r['comp']:>2}: AI ({res['pred_x']}, {res['pred_y']})  judges {r['judge']}  miss {res['err_judge_px']:6.1f} px  "
               f"best of 16 tickets {res['best_of_16_tickets_px']:6.1f} px", flush=True)
     with open(os.path.join(REPORTS, 'backtest_results.csv'), 'w', newline='') as f:
         w = csv.DictWriter(f, fieldnames=list(results[0]))
         w.writeheader(); w.writerows(results)
+    json.dump(zones, open(os.path.join(REPORTS, 'backtest_zones.json'), 'w'), indent=1)
     summary(results)
+    print(f"Judges inside the 50% zone: {sum(z['in50'] for z in zones)} of {len(zones)}; inside the 80% zone: {sum(z['in80'] for z in zones)}")
     return results
+
+
+def inside(p, e):
+    a = math.radians(e['angle_deg'])
+    dx, dy = p[0] - e['cx'], p[1] - e['cy']
+    u = dx * math.cos(a) + dy * math.sin(a); v = -dx * math.sin(a) + dy * math.cos(a)
+    return bool((u / e['a']) ** 2 + (v / e['b']) ** 2 <= 1)
 
 
 def summary(results):

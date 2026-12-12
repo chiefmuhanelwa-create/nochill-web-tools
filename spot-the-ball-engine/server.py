@@ -36,11 +36,12 @@ async def upload(image: UploadFile = File(...)):
 
 
 @app.post('/api/predict')
-def predict(id: str = Form(...), heads: str = Form(''), tickets: int = Form(5)):
+def predict(id: str = Form(...), heads: str = Form(''), tickets: int = Form(5), vlines: str = Form('')):
     if id not in _images:
         raise HTTPException(404, 'Image not uploaded')
     h = json.loads(heads) if heads else None
-    return service.predict(_images[id], h or None, tickets, _db)
+    v = json.loads(vlines) if vlines else None
+    return service.predict(_images[id], h or None, tickets, _db, v or None)
 
 
 app.mount('/', StaticFiles(directory=BOARD, html=True), name='board')

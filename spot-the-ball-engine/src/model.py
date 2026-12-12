@@ -11,19 +11,38 @@ from sklearn.linear_model import Ridge
 from sklearn.preprocessing import StandardScaler
 from .config import W, H
 from .vision_features import GRID, GW, GH
+from .biomech import dominance, gaze_angle
 
 GX, GY = np.meshgrid((np.arange(GW) + .5) * GRID, (np.arange(GH) + .5) * GRID)
 EPS = 1e-6
 TAB = ['lean', 'pitch', 'spread_x', 'n_players', 'arm_raise', 'body_lean', 'top_y']
+TAB_FULL = TAB + ['r_ball', 'neck_ext', 'elev_gap', 'yaw_mean', 'pitch3d']
+ANCHORS = ('mid', 'right', 'high', 'dom')
+YMODES = ('ratio', 'rball')
 
 
 def tabular(f):
     ps = f['players']
     g = [p['gaze'] for p in ps if p['gaze']]
     heads = [p['head'] for p in ps] or [[W / 2, H * .62]]
+    p3 = [p['pose3d'] for p in ps if p.get('pose3d')]
+    mech = [p.get('mech') or {} for p in ps]
+    unit = float(np.median([q['head_h_px'] for q in p3])) if p3 else 250.0
+    vc = f.get('vcal') or {'up': [0.0, -1.0]}
+    dom = dominance(ps) if ps else []
     return {
         'mid_x': float(np.mean([h[0] for h in heads])),
         'top_y': float(min(h[1] for h in heads)),
+        'x_mid': float(np.mean([h[0] for h in heads])),
+        'x_right': float(max(h[0] for h in heads)),
+        'x_high': float(min(heads, key=lambda h: h[1])[0]),
+        'x_dom': float(sum(q['head'][0] * w for q, w in dom)) if dom else float(np.mean([h[0] for h in heads])),
+        'r_ball': float(f.get('ball_radius_px') or 140.0),
+        'neck_ext': float(np.mean([m['neck_ext_deg'] for m in mech if m.get('neck_ext_deg') is not None] or [20])),
+        'elev_gap': float((max(h[1] for h in heads) - min(h[1] for h in heads)) / unit),
+        'yaw_mean': float(np.mean([q['yaw'] for q in p3])) if p3 else 0.0,
+        'pitch3d': float(np.mean([q['pitch'] for q in p3])) if p3 else -20.0,
+        'up': (float(vc['up'][0]), float(vc['up'][1])),
         'lean': float(np.mean([v[0] for v in g])) if g else 0.0,
         'pitch': float(np.mean([v[1] for v in g])) if g else -0.4,
         'spread_x': float(max(h[0] for h in heads) - min(h[0] for h in heads)),
@@ -50,27 +69,56 @@ def cell(x, y):
 
 
 class OffsetRegressor:
-    """Branch B: judges' X as an offset from the players' midpoint, judges' Y as a fraction of the top head's height.
-    A ratio for Y because judges lift less when the players already sit high in the frame."""
+    """Branch B: the judges' spot as an offset from an anchor at the top head's height.
+
+    anchor: which player the ball is measured from. mid = between the heads; right = the right-hand player
+    (comps 7-15 put it most of the way to them); high = the higher head; dom = weighted by attacking posture.
+    ymode: ratio = judges' Y as a fraction of the top head's Y (judges lift less when players sit high);
+    rball = height above the top head in ball radii at the players' depth, so a smaller, further-away
+    player gets a proportionally smaller lift. Offsets are taken along true vertical, not screen Y."""
+
+    def __init__(self, anchor='mid', ymode='ratio', full=False, gbr=True):
+        self.anchor, self.ymode, self.keys, self.use_gbr = anchor, ymode, TAB_FULL if full else TAB, gbr
+
+    def _frame(self, tab):
+        ux, uy = tab['up']
+        return (tab['x_' + self.anchor], tab['top_y']), (ux, uy), (-uy, ux)
+
+    def _targets(self, r):
+        (ax, ay), up, hz = self._frame(r['tab'])
+        vx, vy = r['judge'][0] - ax, r['judge'][1] - ay
+        th = vx * hz[0] + vy * hz[1]
+        tu = vx * up[0] + vy * up[1]
+        ty = r['judge'][1] / r['tab']['top_y'] if self.ymode == 'ratio' else tu / r['tab']['r_ball']
+        return th, ty
 
     def fit(self, rows):
-        X = np.array([[r['tab'][k] for k in TAB] for r in rows])
+        X = np.array([[r['tab'][k] for k in self.keys] for r in rows])
         self.sc = StandardScaler().fit(X)
         Xs = self.sc.transform(X)
-        tx = np.array([r['judge'][0] - r['tab']['mid_x'] for r in rows])
-        ty = np.array([r['judge'][1] / r['tab']['top_y'] for r in rows])
+        T = np.array([self._targets(r) for r in rows])
         self.m = []
-        for t in (tx, ty):
+        for t in T.T:
             ridge = Ridge(alpha=3.0).fit(Xs, t)
             gbr = GradientBoostingRegressor(n_estimators=60, max_depth=2, learning_rate=0.05, subsample=0.8,
-                                            min_samples_leaf=4, random_state=0).fit(Xs, t)
+                                            min_samples_leaf=4, random_state=0).fit(Xs, t) if self.use_gbr else None
             self.m.append((ridge, gbr))
         return self
 
     def predict(self, tab):
-        x = self.sc.transform(np.array([[tab[k] for k in TAB]]))
-        ox, oy = [(r.predict(x)[0] + g.predict(x)[0]) / 2 for r, g in self.m]
-        return tab['mid_x'] + ox, oy * tab['top_y']
+        x = self.sc.transform(np.array([[tab[k] for k in self.keys]]))
+        th, ty = [(r.predict(x)[0] + g.predict(x)[0]) / 2 if g is not None else r.predict(x)[0] for r, g in self.m]
+        (ax, ay), up, hz = self._frame(tab)
+        if self.ymode == 'ratio':
+            y = ty * tab['top_y']
+            # Along-vertical height implied by that Y, so the horizontal part still follows true vertical.
+            tu = ((y - ay) - th * hz[1]) / up[1] if abs(up[1]) > 1e-6 else 0
+        else:
+            tu = ty * tab['r_ball']
+        return ax + th * hz[0] + tu * up[0], ay + th * hz[1] + tu * up[1]
+
+    def cfg(self):
+        return {'anchor': self.anchor, 'ymode': self.ymode, 'features': 'full' if self.keys is TAB_FULL else 'base'}
 
 
 class Engine:
@@ -92,11 +140,22 @@ class Engine:
         self.pts = [r['judge'] for r in rows]
         rat = [r['judge'][1] / r['tab']['top_y'] for r in rows]
         self.ratio, self.ratio_sd = float(np.mean(rat)), float(np.std(rat) or .1)
+        # Which anchor, height scale and feature set: each scored by inner leave-one-out (ridge only, for speed),
+        # so a choice is kept only if it predicted rounds it hadn't seen better than the alternatives.
+        def cfg_err(a, y, full):
+            e = []
+            for i, r in enumerate(rows):
+                m = OffsetRegressor(a, y, full, gbr=False).fit(rows[:i] + rows[i + 1:])
+                e.append(math.dist(m.predict(r['tab']), r['judge']))
+            return float(np.median(e))
+        self.cfg_scores = {(a, y, f): cfg_err(a, y, f) for a in ANCHORS for y in YMODES for f in (False, True)}
+        self.cfg = min(self.cfg_scores, key=self.cfg_scores.get)
+        mk = lambda: OffsetRegressor(*self.cfg)
         # Inner leave-one-out: each training round is scored by a model that never saw it.
         inner = []
         for i, r in enumerate(rows):
             rest = rows[:i] + rows[i + 1:]
-            b = OffsetRegressor().fit(rest).predict(r['tab'])
+            b = mk().fit(rest).predict(r['tab'])
             inner.append((r, self._layers(r, [q['judge'] for q in rest], self.ratio, self.ratio_sd), b))
         res = np.array([[b[0] - r['judge'][0], b[1] - r['judge'][1]] for r, _, b in inner])
         self.sigma_b = float(np.sqrt((res ** 2).mean()))
@@ -126,8 +185,48 @@ class Engine:
                 e.append(math.hypot(rx - lam * sx, ry - lam * sy))
             errs[lam] = float(np.median(e))
         self.lam = min(errs, key=errs.get)
-        self.b = OffsetRegressor().fit(rows)
+        self.b = mk().fit(rows)
+        # Residuals of the final pick on unseen rounds, in each round's (horizontal, up) frame, so the zone
+        # follows true vertical. The shape comes from their covariance, the size from their own quantiles
+        # rather than a Gaussian assumption, because a few rounds miss far more than the rest.
+        fin = []
+        for i, (r, _, _) in enumerate(inner):
+            others = [j for j in range(len(inner)) if j != i]
+            nn = knn_index(r['tab'], [rows[j]['tab'] for j in others], 3)
+            rx = self.inner_res[i][0] - self.lam * np.mean([self.inner_res[others[j]][0] for j in nn])
+            ry = self.inner_res[i][1] - self.lam * np.mean([self.inner_res[others[j]][1] for j in nn])
+            ux, uy = r['tab']['up']
+            fin.append((rx * -uy + ry * ux, rx * ux + ry * uy))
+        F = np.array(fin)
+        cov = np.cov(F.T)
+        vals, vecs = np.linalg.eigh(cov)
+        self.zone_axes = (float(math.sqrt(vals[1])), float(math.sqrt(vals[0])))
+        self.zone_angle = float(math.atan2(vecs[1][1], vecs[0][1]))   # major axis, in the (horizontal, up) frame
+        maha = np.sqrt(np.einsum('ij,jk,ik->i', F, np.linalg.inv(cov), F))
+        self.zone_q = {50: float(np.quantile(maha, .5)), 80: float(np.quantile(maha, .8))}
+        self.sigma_hu = (float(F[:, 0].std()), float(F[:, 1].std()))
+        self.loo_hu_median = (float(np.median(np.abs(F[:, 0]))), float(np.median(np.abs(F[:, 1]))))
+        # How wide a gaze cone must be to hold the judges' spot for half the players (measured, not assumed).
+        diffs = []
+        for r in rows:
+            for p in r['feats']['players']:
+                g = p.get('gaze2d') or p.get('gaze')
+                if g:
+                    a = gaze_angle(g); b2 = gaze_angle((r['judge'][0] - p['head'][0], r['judge'][1] - p['head'][1]))
+                    diffs.append(abs((b2 - a + 180) % 360 - 180))
+        self.cone_deg = float(np.median(diffs)) if diffs else 30.0
         return self
+
+    def zones(self, tab, centre):
+        """50% and 80% zones as screen ellipses: centre, half-axes in px, angle in degrees from screen X."""
+        ux, uy = tab['up']
+        hz = (-uy, ux)
+        c, s_ = math.cos(self.zone_angle), math.sin(self.zone_angle)
+        # Major-axis direction: c along horizontal, s_ along up; to screen.
+        mx, my = c * hz[0] + s_ * ux, c * hz[1] + s_ * uy
+        ang = math.degrees(math.atan2(my, mx))
+        return {str(k): {'cx': centre[0], 'cy': centre[1], 'a': q * self.zone_axes[0], 'b': q * self.zone_axes[1],
+                         'angle_deg': ang} for k, q in self.zone_q.items()}
 
     def fuse(self, heat_a, b, alpha):
         lb = -0.5 * ((GX - b[0]) ** 2 + (GY - b[1]) ** 2) / self.sigma_b ** 2
@@ -150,7 +249,9 @@ class Engine:
             p = np.exp(-0.5 * ((GX - px) ** 2 + (GY - py) ** 2) / self.sigma_b ** 2) ** 0.3 * p
             p /= p.sum()
         return {'pred': (px, py), 'branch_b': b, 'heat': p, 'layers': layers, 'tab': row['tab'], 'calibration_shift': shift,
-                'neighbours': [self.rows[j]['comp'] for j in nn], 'archetype': archetype(feats),
+                'neighbours': [self.rows[j]['comp'] for j in nn],
+                'neighbour_residuals': [[round(self.inner_res[j][0], 1), round(self.inner_res[j][1], 1)] for j in nn],
+                'archetype': feats.get('archetype') or archetype(feats), 'zones': self.zones(row['tab'], (px, py)),
                 'ellipse': ellipse(p, 0.90), 'tickets': {k: spread(p, k, (px, py)) for k in tickets}}
 
 
@@ -161,7 +262,8 @@ def soft_argmax(p):
 
 
 def knn_index(tab, tabs, k):
-    keys = ['lean', 'pitch', 'top_y', 'spread_x', 'n_players']
+    # Biomechanical neighbours: face lean and nod, head height, spacing, head-height gap and neck extension.
+    keys = ['lean', 'pitch', 'top_y', 'spread_x', 'n_players', 'elev_gap', 'neck_ext']
     M = np.array([[t[c] for c in keys] for t in tabs])
     sd = M.std(0) + 1e-9
     d = np.sqrt((((M - np.array([tab[c] for c in keys])) / sd) ** 2).sum(1))

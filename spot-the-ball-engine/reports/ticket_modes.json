@@ -1,0 +1,83 @@
+{
+ "sniper": {
+  "1": {
+   "median_px": 206,
+   "within_6": 0,
+   "within_50": 2
+  },
+  "3": {
+   "median_px": 200,
+   "within_6": 0,
+   "within_50": 2
+  },
+  "5": {
+   "median_px": 196,
+   "within_6": 0,
+   "within_50": 2
+  },
+  "10": {
+   "median_px": 194,
+   "within_6": 0,
+   "within_50": 2
+  },
+  "16": {
+   "median_px": 186,
+   "within_6": 1,
+   "within_50": 2
+  }
+ },
+ "spine": {
+  "1": {
+   "median_px": 206,
+   "within_6": 0,
+   "within_50": 2
+  },
+  "3": {
+   "median_px": 143,
+   "within_6": 0,
+   "within_50": 4
+  },
+  "5": {
+   "median_px": 135,
+   "within_6": 0,
+   "within_50": 6
+  },
+  "10": {
+   "median_px": 134,
+   "within_6": 0,
+   "within_50": 5
+  },
+  "16": {
+   "median_px": 133,
+   "within_6": 1,
+   "within_50": 7
+  }
+ },
+ "spread": {
+  "1": {
+   "median_px": 206,
+   "within_6": 0,
+   "within_50": 2
+  },
+  "3": {
+   "median_px": 141,
+   "within_6": 0,
+   "within_50": 2
+  },
+  "5": {
+   "median_px": 107,
+   "within_6": 0,
+   "within_50": 1
+  },
+  "10": {
+   "median_px": 86,
+   "within_6": 0,
+   "within_50": 3
+  },
+  "16": {
+   "median_px": 54,
+   "within_6": 0,
+   "within_50": 10
+  }
+ }
+}
