@@ -1,0 +1,9 @@
+# Dream Drive's images and the raw transcripts (real names) never leave this machine.
+raw_data/
+reports/backtest_plots/
+data/features/
+models/*.task
+models/*.pkl
+__pycache__/
+data/pretrain_raw/
+data/pretrain_synthetic/

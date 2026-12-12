@@ -1,0 +1,6 @@
+mediapipe==1.4.0
+opencv-python-headless
+numpy
+pandas
+scikit-learn
+streamlit

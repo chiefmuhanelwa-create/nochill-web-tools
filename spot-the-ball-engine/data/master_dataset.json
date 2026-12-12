@@ -1,0 +1,2544 @@
+{
+ "comps": [
+  {
+   "comp": 1,
+   "image": "raw_data/images/comp_01.jpg",
+   "width": 4416,
+   "height": 3336,
+   "judge_x": 2809,
+   "judge_y": 1472,
+   "winner_x": 2806,
+   "winner_y": 1473,
+   "hand_marked_eyes": [
+    [
+     1325,
+     2210
+    ],
+    [
+     2185,
+     2010
+    ]
+   ],
+   "judge_picks": null,
+   "transcript": false
+  },
+  {
+   "comp": 2,
+   "image": "raw_data/images/comp_02.jpg",
+   "width": 4416,
+   "height": 3336,
+   "judge_x": 1965,
+   "judge_y": 1002,
+   "winner_x": 1970,
+   "winner_y": 1002,
+   "hand_marked_eyes": [
+    [
+     1987,
+     2318
+    ],
+    [
+     2826,
+     2420
+    ]
+   ],
+   "judge_picks": null,
+   "transcript": false
+  },
+  {
+   "comp": 3,
+   "image": "raw_data/images/comp_03.jpg",
+   "width": 4416,
+   "height": 3336,
+   "judge_x": 1897,
+   "judge_y": 1416,
+   "winner_x": 1894,
+   "winner_y": 1421,
+   "hand_marked_eyes": [
+    [
+     2340,
+     2274
+    ],
+    [
+     3400,
+     2473
+    ]
+   ],
+   "judge_picks": null,
+   "transcript": false
+  },
+  {
+   "comp": 4,
+   "image": "raw_data/images/comp_04.jpg",
+   "width": 4416,
+   "height": 3336,
+   "judge_x": 2210,
+   "judge_y": 1469,
+   "winner_x": 2210,
+   "winner_y": 1471,
+   "hand_marked_eyes": [
+    [
+     1546,
+     2164
+    ],
+    [
+     2451,
+     2473
+    ]
+   ],
+   "judge_picks": null,
+   "transcript": false
+  },
+  {
+   "comp": 5,
+   "image": "raw_data/images/comp_05.jpg",
+   "width": 4416,
+   "height": 3336,
+   "judge_x": 2329,
+   "judge_y": 1034,
+   "winner_x": 2329,
+   "winner_y": 1034,
+   "hand_marked_eyes": [
+    [
+     1678,
+     2120
+    ],
+    [
+     2076,
+     2186
+    ]
+   ],
+   "judge_picks": null,
+   "transcript": false
+  },
+  {
+   "comp": 6,
+   "image": "raw_data/images/comp_06.jpg",
+   "width": 4416,
+   "height": 3336,
+   "judge_x": 2534,
+   "judge_y": 1116,
+   "winner_x": 2534,
+   "winner_y": 1115,
+   "hand_marked_eyes": [
+    [
+     1788,
+     2142
+    ],
+    [
+     2340,
+     2031
+    ]
+   ],
+   "judge_picks": null,
+   "transcript": false
+  },
+  {
+   "comp": 7,
+   "image": "raw_data/images/comp_07.jpg",
+   "width": 4416,
+   "height": 3336,
+   "judge_x": 2026,
+   "judge_y": 915,
+   "winner_x": 2024,
+   "winner_y": 915,
+   "hand_marked_eyes": [
+    [
+     1744,
+     2031
+    ],
+    [
+     2363,
+     2473
+    ]
+   ],
+   "judge_picks": null,
+   "transcript": false
+  },
+  {
+   "comp": 8,
+   "image": "raw_data/images/comp_08.jpg",
+   "width": 4416,
+   "height": 3336,
+   "judge_x": 2180,
+   "judge_y": 1402,
+   "winner_x": 2180,
+   "winner_y": 1402,
+   "hand_marked_eyes": [
+    [
+     1413,
+     2296
+    ],
+    [
+     2076,
+     2098
+    ]
+   ],
+   "judge_picks": null,
+   "transcript": true,
+   "primary_action_type": "header_contest",
+   "dominant_cue": "attacker_eye_gaze",
+   "spatial_offset_rule": "above_and_ahead_of_forehead",
+   "action_counts": {
+    "header_contest": 12,
+    "aerial_duel": 4,
+    "volley_strike": 0,
+    "goalkeeper_save": 0,
+    "cross_pass": 0
+   },
+   "cue_counts": {
+    "attacker_eye_gaze": 17,
+    "head_position": 9,
+    "body_shape": 15,
+    "limb_extension": 8,
+    "jump_elevation": 4,
+    "face_tension": 0,
+    "who_wins_the_ball": 0,
+    "experience_feel": 1
+   },
+   "offset_rule_counts": {
+    "above_and_ahead_of_forehead": 1,
+    "between_contested_heads": 0,
+    "ball_still_far_so_higher": 1,
+    "ball_close_so_lower": 1,
+    "follow_one_player_for_height": 0
+   },
+   "judge_cues": {
+    "B": "attacker_eye_gaze",
+    "G": "body_shape",
+    "D": "body_shape",
+    "F": "head_position"
+   },
+   "judge_cue_counts": {
+    "B": {
+     "attacker_eye_gaze": 7,
+     "head_position": 3,
+     "body_shape": 2,
+     "limb_extension": 1,
+     "jump_elevation": 4,
+     "face_tension": 0,
+     "who_wins_the_ball": 0,
+     "experience_feel": 0
+    },
+    "G": {
+     "attacker_eye_gaze": 6,
+     "head_position": 5,
+     "body_shape": 8,
+     "limb_extension": 3,
+     "jump_elevation": 0,
+     "face_tension": 0,
+     "who_wins_the_ball": 0,
+     "experience_feel": 0
+    },
+    "D": {
+     "attacker_eye_gaze": 4,
+     "head_position": 0,
+     "body_shape": 5,
+     "limb_extension": 4,
+     "jump_elevation": 0,
+     "face_tension": 0,
+     "who_wins_the_ball": 0,
+     "experience_feel": 0
+    },
+    "F": {
+     "attacker_eye_gaze": 0,
+     "head_position": 1,
+     "body_shape": 0,
+     "limb_extension": 0,
+     "jump_elevation": 0,
+     "face_tension": 0,
+     "who_wins_the_ball": 0,
+     "experience_feel": 0
+    }
+   }
+  },
+  {
+   "comp": 9,
+   "image": "raw_data/images/comp_09.jpg",
+   "width": 4416,
+   "height": 3336,
+   "judge_x": 2022,
+   "judge_y": 1026,
+   "winner_x": 2021,
+   "winner_y": 1025,
+   "hand_marked_eyes": [
+    [
+     1490,
+     2110
+    ],
+    [
+     2090,
+     2290
+    ]
+   ],
+   "judge_picks": [
+    {
+     "judge": "A",
+     "x": 1970,
+     "y": 1045,
+     "solved_from_average": true
+    },
+    {
+     "judge": "E",
+     "x": 2161,
+     "y": 700,
+     "solved_from_average": true
+    },
+    {
+     "judge": "B",
+     "x": 1935,
+     "y": 1462,
+     "solved_from_average": false
+    },
+    {
+     "judge": "C",
+     "x": 2162,
+     "y": 784,
+     "solved_from_average": false
+    },
+    {
+     "judge": "?",
+     "x": 1881,
+     "y": 1141,
+     "solved_from_average": false
+    }
+   ],
+   "transcript": true,
+   "primary_action_type": "header_contest",
+   "dominant_cue": "attacker_eye_gaze",
+   "spatial_offset_rule": "ball_still_far_so_higher",
+   "action_counts": {
+    "header_contest": 4,
+    "aerial_duel": 4,
+    "volley_strike": 0,
+    "goalkeeper_save": 0,
+    "cross_pass": 0
+   },
+   "cue_counts": {
+    "attacker_eye_gaze": 19,
+    "head_position": 4,
+    "body_shape": 4,
+    "limb_extension": 0,
+    "jump_elevation": 4,
+    "face_tension": 6,
+    "who_wins_the_ball": 0,
+    "experience_feel": 5
+   },
+   "offset_rule_counts": {
+    "above_and_ahead_of_forehead": 0,
+    "between_contested_heads": 0,
+    "ball_still_far_so_higher": 3,
+    "ball_close_so_lower": 0,
+    "follow_one_player_for_height": 0
+   },
+   "judge_cues": {
+    "A": "attacker_eye_gaze",
+    "E": "jump_elevation",
+    "C": "attacker_eye_gaze",
+    "B": "face_tension"
+   },
+   "judge_cue_counts": {
+    "A": {
+     "attacker_eye_gaze": 11,
+     "head_position": 0,
+     "body_shape": 3,
+     "limb_extension": 0,
+     "jump_elevation": 0,
+     "face_tension": 1,
+     "who_wins_the_ball": 0,
+     "experience_feel": 2
+    },
+    "E": {
+     "attacker_eye_gaze": 1,
+     "head_position": 2,
+     "body_shape": 0,
+     "limb_extension": 0,
+     "jump_elevation": 3,
+     "face_tension": 1,
+     "who_wins_the_ball": 0,
+     "experience_feel": 0
+    },
+    "C": {
+     "attacker_eye_gaze": 6,
+     "head_position": 1,
+     "body_shape": 0,
+     "limb_extension": 0,
+     "jump_elevation": 0,
+     "face_tension": 0,
+     "who_wins_the_ball": 0,
+     "experience_feel": 2
+    },
+    "H": {
+     "attacker_eye_gaze": 0,
+     "head_position": 0,
+     "body_shape": 0,
+     "limb_extension": 0,
+     "jump_elevation": 0,
+     "face_tension": 0,
+     "who_wins_the_ball": 0,
+     "experience_feel": 0
+    },
+    "B": {
+     "attacker_eye_gaze": 1,
+     "head_position": 1,
+     "body_shape": 1,
+     "limb_extension": 0,
+     "jump_elevation": 1,
+     "face_tension": 4,
+     "who_wins_the_ball": 0,
+     "experience_feel": 0
+    }
+   },
+   "panel_spread_x": 281,
+   "panel_spread_y": 762
+  },
+  {
+   "comp": 10,
+   "image": "raw_data/images/comp_10.jpg",
+   "width": 4416,
+   "height": 3336,
+   "judge_x": 2605,
+   "judge_y": 1132,
+   "winner_x": 2603,
+   "winner_y": 1134,
+   "hand_marked_eyes": [
+    [
+     1788,
+     2362
+    ],
+    [
+     2782,
+     2451
+    ]
+   ],
+   "judge_picks": [
+    {
+     "judge": "B",
+     "x": 2780,
+     "y": 1257,
+     "solved_from_average": false
+    },
+    {
+     "judge": "D",
+     "x": 2649,
+     "y": 1215,
+     "solved_from_average": false
+    },
+    {
+     "judge": "E",
+     "x": 2511,
+     "y": 963,
+     "solved_from_average": false
+    },
+    {
+     "judge": "A",
+     "x": 2699,
+     "y": 1080,
+     "solved_from_average": false
+    },
+    {
+     "judge": "F",
+     "x": 2385,
+     "y": 1145,
+     "solved_from_average": true
+    }
+   ],
+   "transcript": true,
+   "primary_action_type": "aerial_duel",
+   "dominant_cue": "attacker_eye_gaze",
+   "spatial_offset_rule": "ball_close_so_lower",
+   "action_counts": {
+    "header_contest": 5,
+    "aerial_duel": 6,
+    "volley_strike": 3,
+    "goalkeeper_save": 0,
+    "cross_pass": 1
+   },
+   "cue_counts": {
+    "attacker_eye_gaze": 11,
+    "head_position": 4,
+    "body_shape": 6,
+    "limb_extension": 2,
+    "jump_elevation": 4,
+    "face_tension": 2,
+    "who_wins_the_ball": 7,
+    "experience_feel": 3
+   },
+   "offset_rule_counts": {
+    "above_and_ahead_of_forehead": 0,
+    "between_contested_heads": 0,
+    "ball_still_far_so_higher": 0,
+    "ball_close_so_lower": 1,
+    "follow_one_player_for_height": 0
+   },
+   "judge_cues": {
+    "B": "head_position",
+    "D": "who_wins_the_ball",
+    "E": "attacker_eye_gaze",
+    "A": "attacker_eye_gaze",
+    "F": "attacker_eye_gaze"
+   },
+   "judge_cue_counts": {
+    "B": {
+     "attacker_eye_gaze": 1,
+     "head_position": 2,
+     "body_shape": 0,
+     "limb_extension": 1,
+     "jump_elevation": 1,
+     "face_tension": 1,
+     "who_wins_the_ball": 0,
+     "experience_feel": 1
+    },
+    "D": {
+     "attacker_eye_gaze": 3,
+     "head_position": 1,
+     "body_shape": 4,
+     "limb_extension": 1,
+     "jump_elevation": 1,
+     "face_tension": 0,
+     "who_wins_the_ball": 5,
+     "experience_feel": 0
+    },
+    "E": {
+     "attacker_eye_gaze": 2,
+     "head_position": 0,
+     "body_shape": 0,
+     "limb_extension": 0,
+     "jump_elevation": 1,
+     "face_tension": 1,
+     "who_wins_the_ball": 1,
+     "experience_feel": 1
+    },
+    "A": {
+     "attacker_eye_gaze": 3,
+     "head_position": 0,
+     "body_shape": 2,
+     "limb_extension": 0,
+     "jump_elevation": 1,
+     "face_tension": 0,
+     "who_wins_the_ball": 0,
+     "experience_feel": 0
+    },
+    "F": {
+     "attacker_eye_gaze": 2,
+     "head_position": 1,
+     "body_shape": 0,
+     "limb_extension": 0,
+     "jump_elevation": 0,
+     "face_tension": 0,
+     "who_wins_the_ball": 1,
+     "experience_feel": 0
+    }
+   },
+   "panel_spread_x": 395,
+   "panel_spread_y": 294
+  },
+  {
+   "comp": 11,
+   "image": "raw_data/images/comp_11.jpg",
+   "width": 4416,
+   "height": 3336,
+   "judge_x": 2317,
+   "judge_y": 1324,
+   "winner_x": 2317,
+   "winner_y": 1323,
+   "hand_marked_eyes": [
+    [
+     2088,
+     2410
+    ],
+    [
+     2710,
+     2410
+    ]
+   ],
+   "judge_picks": [
+    {
+     "judge": "D",
+     "x": 2441,
+     "y": 767,
+     "solved_from_average": false
+    },
+    {
+     "judge": "B",
+     "x": 2328,
+     "y": 1668,
+     "solved_from_average": false
+    },
+    {
+     "judge": "E",
+     "x": 2268,
+     "y": 1117,
+     "solved_from_average": true
+    },
+    {
+     "judge": "C",
+     "x": 2305,
+     "y": 1593,
+     "solved_from_average": true
+    },
+    {
+     "judge": "A",
+     "x": 2243,
+     "y": 1476,
+     "solved_from_average": false
+    }
+   ],
+   "transcript": true,
+   "primary_action_type": "header_contest",
+   "dominant_cue": "attacker_eye_gaze",
+   "spatial_offset_rule": "between_contested_heads",
+   "action_counts": {
+    "header_contest": 5,
+    "aerial_duel": 5,
+    "volley_strike": 0,
+    "goalkeeper_save": 0,
+    "cross_pass": 0
+   },
+   "cue_counts": {
+    "attacker_eye_gaze": 16,
+    "head_position": 3,
+    "body_shape": 4,
+    "limb_extension": 3,
+    "jump_elevation": 6,
+    "face_tension": 3,
+    "who_wins_the_ball": 0,
+    "experience_feel": 3
+   },
+   "offset_rule_counts": {
+    "above_and_ahead_of_forehead": 0,
+    "between_contested_heads": 2,
+    "ball_still_far_so_higher": 0,
+    "ball_close_so_lower": 2,
+    "follow_one_player_for_height": 0
+   },
+   "judge_cues": {
+    "D": "attacker_eye_gaze",
+    "B": "attacker_eye_gaze",
+    "E": "attacker_eye_gaze",
+    "C": "head_position",
+    "A": "face_tension"
+   },
+   "judge_cue_counts": {
+    "D": {
+     "attacker_eye_gaze": 6,
+     "head_position": 0,
+     "body_shape": 2,
+     "limb_extension": 1,
+     "jump_elevation": 1,
+     "face_tension": 0,
+     "who_wins_the_ball": 0,
+     "experience_feel": 2
+    },
+    "B": {
+     "attacker_eye_gaze": 5,
+     "head_position": 1,
+     "body_shape": 0,
+     "limb_extension": 1,
+     "jump_elevation": 3,
+     "face_tension": 0,
+     "who_wins_the_ball": 0,
+     "experience_feel": 0
+    },
+    "E": {
+     "attacker_eye_gaze": 3,
+     "head_position": 0,
+     "body_shape": 0,
+     "limb_extension": 0,
+     "jump_elevation": 0,
+     "face_tension": 0,
+     "who_wins_the_ball": 0,
+     "experience_feel": 0
+    },
+    "C": {
+     "attacker_eye_gaze": 0,
+     "head_position": 1,
+     "body_shape": 0,
+     "limb_extension": 0,
+     "jump_elevation": 0,
+     "face_tension": 0,
+     "who_wins_the_ball": 0,
+     "experience_feel": 0
+    },
+    "A": {
+     "attacker_eye_gaze": 2,
+     "head_position": 1,
+     "body_shape": 2,
+     "limb_extension": 1,
+     "jump_elevation": 2,
+     "face_tension": 3,
+     "who_wins_the_ball": 0,
+     "experience_feel": 0
+    }
+   },
+   "panel_spread_x": 198,
+   "panel_spread_y": 901
+  },
+  {
+   "comp": 12,
+   "image": "raw_data/images/comp_12.jpg",
+   "width": 4416,
+   "height": 3336,
+   "judge_x": 2280,
+   "judge_y": 1216,
+   "winner_x": 2281,
+   "winner_y": 1217,
+   "hand_marked_eyes": [
+    [
+     1811,
+     2120
+    ],
+    [
+     2407,
+     2296
+    ]
+   ],
+   "judge_picks": [
+    {
+     "judge": "G",
+     "x": 2216,
+     "y": 1272,
+     "solved_from_average": false
+    },
+    {
+     "judge": "A",
+     "x": 2331,
+     "y": 1177,
+     "solved_from_average": true
+    },
+    {
+     "judge": "E",
+     "x": 2153,
+     "y": 1250,
+     "solved_from_average": true
+    },
+    {
+     "judge": "C",
+     "x": 2381,
+     "y": 1233,
+     "solved_from_average": false
+    },
+    {
+     "judge": "H",
+     "x": 2320,
+     "y": 1148,
+     "solved_from_average": true
+    }
+   ],
+   "transcript": true,
+   "primary_action_type": "header_contest",
+   "dominant_cue": "attacker_eye_gaze",
+   "spatial_offset_rule": "ball_close_so_lower",
+   "action_counts": {
+    "header_contest": 3,
+    "aerial_duel": 1,
+    "volley_strike": 0,
+    "goalkeeper_save": 0,
+    "cross_pass": 3
+   },
+   "cue_counts": {
+    "attacker_eye_gaze": 12,
+    "head_position": 3,
+    "body_shape": 5,
+    "limb_extension": 1,
+    "jump_elevation": 1,
+    "face_tension": 4,
+    "who_wins_the_ball": 2,
+    "experience_feel": 0
+   },
+   "offset_rule_counts": {
+    "above_and_ahead_of_forehead": 0,
+    "between_contested_heads": 0,
+    "ball_still_far_so_higher": 0,
+    "ball_close_so_lower": 1,
+    "follow_one_player_for_height": 0
+   },
+   "judge_cues": {
+    "G": "body_shape",
+    "A": "attacker_eye_gaze",
+    "E": "attacker_eye_gaze",
+    "C": "head_position",
+    "H": "attacker_eye_gaze"
+   },
+   "judge_cue_counts": {
+    "G": {
+     "attacker_eye_gaze": 0,
+     "head_position": 1,
+     "body_shape": 2,
+     "limb_extension": 0,
+     "jump_elevation": 0,
+     "face_tension": 2,
+     "who_wins_the_ball": 0,
+     "experience_feel": 0
+    },
+    "A": {
+     "attacker_eye_gaze": 6,
+     "head_position": 0,
+     "body_shape": 2,
+     "limb_extension": 1,
+     "jump_elevation": 0,
+     "face_tension": 0,
+     "who_wins_the_ball": 0,
+     "experience_feel": 0
+    },
+    "E": {
+     "attacker_eye_gaze": 3,
+     "head_position": 1,
+     "body_shape": 1,
+     "limb_extension": 0,
+     "jump_elevation": 1,
+     "face_tension": 0,
+     "who_wins_the_ball": 0,
+     "experience_feel": 0
+    },
+    "C": {
+     "attacker_eye_gaze": 0,
+     "head_position": 1,
+     "body_shape": 0,
+     "limb_extension": 0,
+     "jump_elevation": 0,
+     "face_tension": 1,
+     "who_wins_the_ball": 0,
+     "experience_feel": 0
+    },
+    "H": {
+     "attacker_eye_gaze": 3,
+     "head_position": 0,
+     "body_shape": 0,
+     "limb_extension": 0,
+     "jump_elevation": 0,
+     "face_tension": 1,
+     "who_wins_the_ball": 2,
+     "experience_feel": 0
+    }
+   },
+   "panel_spread_x": 228,
+   "panel_spread_y": 124
+  },
+  {
+   "comp": 13,
+   "image": "raw_data/images/comp_13.jpg",
+   "width": 4416,
+   "height": 3336,
+   "judge_x": 2572,
+   "judge_y": 913,
+   "winner_x": 2572,
+   "winner_y": 915,
+   "hand_marked_eyes": [
+    [
+     1680,
+     2104
+    ],
+    [
+     2615,
+     2169
+    ]
+   ],
+   "judge_picks": [
+    {
+     "judge": "D",
+     "x": 2565,
+     "y": 342,
+     "solved_from_average": false
+    },
+    {
+     "judge": "?",
+     "x": 2592,
+     "y": 1127,
+     "solved_from_average": false
+    },
+    {
+     "judge": "J",
+     "x": 2728,
+     "y": 843,
+     "solved_from_average": false
+    },
+    {
+     "judge": "I",
+     "x": 2272,
+     "y": 586,
+     "solved_from_average": false
+    },
+    {
+     "judge": "?",
+     "x": 2706,
+     "y": 1669,
+     "solved_from_average": false
+    }
+   ],
+   "transcript": true,
+   "primary_action_type": "aerial_duel",
+   "dominant_cue": "attacker_eye_gaze",
+   "spatial_offset_rule": null,
+   "action_counts": {
+    "header_contest": 2,
+    "aerial_duel": 5,
+    "volley_strike": 0,
+    "goalkeeper_save": 3,
+    "cross_pass": 0
+   },
+   "cue_counts": {
+    "attacker_eye_gaze": 21,
+    "head_position": 3,
+    "body_shape": 9,
+    "limb_extension": 4,
+    "jump_elevation": 2,
+    "face_tension": 1,
+    "who_wins_the_ball": 2,
+    "experience_feel": 4
+   },
+   "offset_rule_counts": {
+    "above_and_ahead_of_forehead": 0,
+    "between_contested_heads": 0,
+    "ball_still_far_so_higher": 0,
+    "ball_close_so_lower": 0,
+    "follow_one_player_for_height": 0
+   },
+   "judge_cues": {
+    "D": "attacker_eye_gaze",
+    "F": "head_position",
+    "J": "attacker_eye_gaze",
+    "I": "attacker_eye_gaze"
+   },
+   "judge_cue_counts": {
+    "D": {
+     "attacker_eye_gaze": 11,
+     "head_position": 1,
+     "body_shape": 4,
+     "limb_extension": 3,
+     "jump_elevation": 0,
+     "face_tension": 1,
+     "who_wins_the_ball": 0,
+     "experience_feel": 1
+    },
+    "F": {
+     "attacker_eye_gaze": 0,
+     "head_position": 1,
+     "body_shape": 0,
+     "limb_extension": 0,
+     "jump_elevation": 0,
+     "face_tension": 0,
+     "who_wins_the_ball": 0,
+     "experience_feel": 1
+    },
+    "J": {
+     "attacker_eye_gaze": 2,
+     "head_position": 0,
+     "body_shape": 0,
+     "limb_extension": 1,
+     "jump_elevation": 2,
+     "face_tension": 0,
+     "who_wins_the_ball": 1,
+     "experience_feel": 0
+    },
+    "I": {
+     "attacker_eye_gaze": 8,
+     "head_position": 1,
+     "body_shape": 5,
+     "limb_extension": 0,
+     "jump_elevation": 0,
+     "face_tension": 0,
+     "who_wins_the_ball": 1,
+     "experience_feel": 1
+    }
+   },
+   "panel_spread_x": 456,
+   "panel_spread_y": 1327
+  },
+  {
+   "comp": 14,
+   "image": "raw_data/images/comp_14.jpg",
+   "width": 4416,
+   "height": 3336,
+   "judge_x": 2275,
+   "judge_y": 1128,
+   "winner_x": 2275,
+   "winner_y": 1128,
+   "hand_marked_eyes": [
+    [
+     1699,
+     2315
+    ],
+    [
+     2342,
+     2280
+    ]
+   ],
+   "judge_picks": [
+    {
+     "judge": "H",
+     "x": 2345,
+     "y": 1319,
+     "solved_from_average": false
+    },
+    {
+     "judge": "B",
+     "x": 2340,
+     "y": 1036,
+     "solved_from_average": true
+    },
+    {
+     "judge": "C",
+     "x": 2323,
+     "y": 1104,
+     "solved_from_average": true
+    },
+    {
+     "judge": "A",
+     "x": 2073,
+     "y": 847,
+     "solved_from_average": false
+    },
+    {
+     "judge": "L",
+     "x": 2293,
+     "y": 1332,
+     "solved_from_average": false
+    }
+   ],
+   "transcript": true,
+   "primary_action_type": "aerial_duel",
+   "dominant_cue": "attacker_eye_gaze",
+   "spatial_offset_rule": null,
+   "action_counts": {
+    "header_contest": 1,
+    "aerial_duel": 6,
+    "volley_strike": 0,
+    "goalkeeper_save": 0,
+    "cross_pass": 0
+   },
+   "cue_counts": {
+    "attacker_eye_gaze": 21,
+    "head_position": 1,
+    "body_shape": 1,
+    "limb_extension": 1,
+    "jump_elevation": 5,
+    "face_tension": 4,
+    "who_wins_the_ball": 4,
+    "experience_feel": 3
+   },
+   "offset_rule_counts": {
+    "above_and_ahead_of_forehead": 0,
+    "between_contested_heads": 0,
+    "ball_still_far_so_higher": 0,
+    "ball_close_so_lower": 0,
+    "follow_one_player_for_height": 0
+   },
+   "judge_cues": {
+    "H": "attacker_eye_gaze",
+    "B": "attacker_eye_gaze",
+    "C": "jump_elevation",
+    "A": "attacker_eye_gaze",
+    "L": "attacker_eye_gaze"
+   },
+   "judge_cue_counts": {
+    "H": {
+     "attacker_eye_gaze": 4,
+     "head_position": 0,
+     "body_shape": 0,
+     "limb_extension": 0,
+     "jump_elevation": 0,
+     "face_tension": 0,
+     "who_wins_the_ball": 2,
+     "experience_feel": 0
+    },
+    "B": {
+     "attacker_eye_gaze": 4,
+     "head_position": 0,
+     "body_shape": 0,
+     "limb_extension": 0,
+     "jump_elevation": 2,
+     "face_tension": 1,
+     "who_wins_the_ball": 0,
+     "experience_feel": 1
+    },
+    "C": {
+     "attacker_eye_gaze": 0,
+     "head_position": 0,
+     "body_shape": 0,
+     "limb_extension": 0,
+     "jump_elevation": 1,
+     "face_tension": 1,
+     "who_wins_the_ball": 0,
+     "experience_feel": 0
+    },
+    "A": {
+     "attacker_eye_gaze": 6,
+     "head_position": 0,
+     "body_shape": 1,
+     "limb_extension": 1,
+     "jump_elevation": 0,
+     "face_tension": 0,
+     "who_wins_the_ball": 2,
+     "experience_feel": 0
+    },
+    "L": {
+     "attacker_eye_gaze": 7,
+     "head_position": 1,
+     "body_shape": 0,
+     "limb_extension": 0,
+     "jump_elevation": 2,
+     "face_tension": 2,
+     "who_wins_the_ball": 0,
+     "experience_feel": 1
+    }
+   },
+   "panel_spread_x": 272,
+   "panel_spread_y": 485
+  },
+  {
+   "comp": 15,
+   "image": "raw_data/images/comp_15.jpg",
+   "width": 4416,
+   "height": 3336,
+   "judge_x": 2331,
+   "judge_y": 861,
+   "winner_x": 2331,
+   "winner_y": 863,
+   "hand_marked_eyes": [
+    [
+     1868,
+     2162
+    ],
+    [
+     2429,
+     1971
+    ]
+   ],
+   "judge_picks": [
+    {
+     "judge": "E",
+     "x": 2307,
+     "y": 677,
+     "solved_from_average": false
+    },
+    {
+     "judge": "D",
+     "x": 2426,
+     "y": 737,
+     "solved_from_average": false
+    },
+    {
+     "judge": "F",
+     "x": 2264,
+     "y": 1176,
+     "solved_from_average": true
+    },
+    {
+     "judge": "I",
+     "x": 2586,
+     "y": 841,
+     "solved_from_average": false
+    },
+    {
+     "judge": "K",
+     "x": 2070,
+     "y": 873,
+     "solved_from_average": false
+    }
+   ],
+   "transcript": true,
+   "primary_action_type": "header_contest",
+   "dominant_cue": "attacker_eye_gaze",
+   "spatial_offset_rule": "ball_still_far_so_higher",
+   "action_counts": {
+    "header_contest": 3,
+    "aerial_duel": 3,
+    "volley_strike": 0,
+    "goalkeeper_save": 1,
+    "cross_pass": 0
+   },
+   "cue_counts": {
+    "attacker_eye_gaze": 9,
+    "head_position": 3,
+    "body_shape": 2,
+    "limb_extension": 0,
+    "jump_elevation": 3,
+    "face_tension": 0,
+    "who_wins_the_ball": 5,
+    "experience_feel": 1
+   },
+   "offset_rule_counts": {
+    "above_and_ahead_of_forehead": 0,
+    "between_contested_heads": 0,
+    "ball_still_far_so_higher": 2,
+    "ball_close_so_lower": 0,
+    "follow_one_player_for_height": 1
+   },
+   "judge_cues": {
+    "E": "attacker_eye_gaze",
+    "D": "attacker_eye_gaze",
+    "I": "attacker_eye_gaze",
+    "K": "attacker_eye_gaze",
+    "F": "attacker_eye_gaze"
+   },
+   "judge_cue_counts": {
+    "E": {
+     "attacker_eye_gaze": 1,
+     "head_position": 1,
+     "body_shape": 0,
+     "limb_extension": 0,
+     "jump_elevation": 1,
+     "face_tension": 0,
+     "who_wins_the_ball": 0,
+     "experience_feel": 0
+    },
+    "D": {
+     "attacker_eye_gaze": 1,
+     "head_position": 1,
+     "body_shape": 0,
+     "limb_extension": 0,
+     "jump_elevation": 0,
+     "face_tension": 0,
+     "who_wins_the_ball": 1,
+     "experience_feel": 0
+    },
+    "I": {
+     "attacker_eye_gaze": 2,
+     "head_position": 0,
+     "body_shape": 1,
+     "limb_extension": 0,
+     "jump_elevation": 1,
+     "face_tension": 0,
+     "who_wins_the_ball": 2,
+     "experience_feel": 0
+    },
+    "K": {
+     "attacker_eye_gaze": 2,
+     "head_position": 0,
+     "body_shape": 0,
+     "limb_extension": 0,
+     "jump_elevation": 0,
+     "face_tension": 0,
+     "who_wins_the_ball": 2,
+     "experience_feel": 0
+    },
+    "F": {
+     "attacker_eye_gaze": 3,
+     "head_position": 1,
+     "body_shape": 1,
+     "limb_extension": 0,
+     "jump_elevation": 1,
+     "face_tension": 0,
+     "who_wins_the_ball": 0,
+     "experience_feel": 0
+    }
+   },
+   "panel_spread_x": 516,
+   "panel_spread_y": 499
+  },
+  {
+   "comp": 16,
+   "image": "raw_data/images/comp_16.jpg",
+   "width": 4416,
+   "height": 3336,
+   "judge_x": 2493,
+   "judge_y": 1009,
+   "winner_x": 2495,
+   "winner_y": 1009,
+   "hand_marked_eyes": [
+    [
+     2609,
+     2049
+    ],
+    [
+     3082,
+     2125
+    ]
+   ],
+   "judge_picks": [
+    {
+     "judge": "A",
+     "x": 2609,
+     "y": 1063,
+     "solved_from_average": false
+    },
+    {
+     "judge": "H",
+     "x": 2726,
+     "y": 1178,
+     "solved_from_average": false
+    },
+    {
+     "judge": "B",
+     "x": 2642,
+     "y": 1265,
+     "solved_from_average": false
+    },
+    {
+     "judge": "G",
+     "x": 2299,
+     "y": 979,
+     "solved_from_average": false
+    },
+    {
+     "judge": "J",
+     "x": 2191,
+     "y": 559,
+     "solved_from_average": false
+    }
+   ],
+   "transcript": true,
+   "primary_action_type": "aerial_duel",
+   "dominant_cue": "attacker_eye_gaze",
+   "spatial_offset_rule": "ball_still_far_so_higher",
+   "action_counts": {
+    "header_contest": 4,
+    "aerial_duel": 9,
+    "volley_strike": 2,
+    "goalkeeper_save": 0,
+    "cross_pass": 0
+   },
+   "cue_counts": {
+    "attacker_eye_gaze": 13,
+    "head_position": 3,
+    "body_shape": 5,
+    "limb_extension": 1,
+    "jump_elevation": 5,
+    "face_tension": 4,
+    "who_wins_the_ball": 2,
+    "experience_feel": 2
+   },
+   "offset_rule_counts": {
+    "above_and_ahead_of_forehead": 0,
+    "between_contested_heads": 0,
+    "ball_still_far_so_higher": 1,
+    "ball_close_so_lower": 1,
+    "follow_one_player_for_height": 0
+   },
+   "judge_cues": {
+    "A": "attacker_eye_gaze",
+    "H": "body_shape",
+    "J": "attacker_eye_gaze",
+    "B": "attacker_eye_gaze",
+    "G": "jump_elevation"
+   },
+   "judge_cue_counts": {
+    "A": {
+     "attacker_eye_gaze": 6,
+     "head_position": 0,
+     "body_shape": 1,
+     "limb_extension": 0,
+     "jump_elevation": 2,
+     "face_tension": 1,
+     "who_wins_the_ball": 0,
+     "experience_feel": 1
+    },
+    "H": {
+     "attacker_eye_gaze": 1,
+     "head_position": 0,
+     "body_shape": 3,
+     "limb_extension": 0,
+     "jump_elevation": 1,
+     "face_tension": 1,
+     "who_wins_the_ball": 1,
+     "experience_feel": 0
+    },
+    "J": {
+     "attacker_eye_gaze": 4,
+     "head_position": 2,
+     "body_shape": 0,
+     "limb_extension": 0,
+     "jump_elevation": 0,
+     "face_tension": 0,
+     "who_wins_the_ball": 1,
+     "experience_feel": 0
+    },
+    "B": {
+     "attacker_eye_gaze": 2,
+     "head_position": 1,
+     "body_shape": 1,
+     "limb_extension": 1,
+     "jump_elevation": 1,
+     "face_tension": 2,
+     "who_wins_the_ball": 0,
+     "experience_feel": 0
+    },
+    "G": {
+     "attacker_eye_gaze": 0,
+     "head_position": 0,
+     "body_shape": 0,
+     "limb_extension": 0,
+     "jump_elevation": 1,
+     "face_tension": 0,
+     "who_wins_the_ball": 0,
+     "experience_feel": 0
+    }
+   },
+   "panel_spread_x": 535,
+   "panel_spread_y": 706
+  },
+  {
+   "comp": 17,
+   "image": "raw_data/images/comp_17.jpg",
+   "width": 4416,
+   "height": 3336,
+   "judge_x": 2143,
+   "judge_y": 975,
+   "winner_x": 2142,
+   "winner_y": 976,
+   "hand_marked_eyes": [
+    [
+     1921,
+     2076
+    ],
+    [
+     2495,
+     2517
+    ]
+   ],
+   "judge_picks": null,
+   "transcript": false
+  },
+  {
+   "comp": 18,
+   "image": "raw_data/images/comp_18.jpg",
+   "width": 4416,
+   "height": 3336,
+   "judge_x": 2150,
+   "judge_y": 903,
+   "winner_x": 2150,
+   "winner_y": 903,
+   "hand_marked_eyes": [
+    [
+     1568,
+     1965
+    ],
+    [
+     2230,
+     1877
+    ]
+   ],
+   "judge_picks": [
+    {
+     "judge": "H",
+     "x": 2154,
+     "y": 832,
+     "solved_from_average": false
+    },
+    {
+     "judge": "B",
+     "x": 2175,
+     "y": 939,
+     "solved_from_average": false
+    },
+    {
+     "judge": "F",
+     "x": 2326,
+     "y": 814,
+     "solved_from_average": false
+    },
+    {
+     "judge": "K",
+     "x": 2134,
+     "y": 1048,
+     "solved_from_average": false
+    },
+    {
+     "judge": "C",
+     "x": 1961,
+     "y": 883,
+     "solved_from_average": false
+    }
+   ],
+   "transcript": true,
+   "primary_action_type": "aerial_duel",
+   "dominant_cue": "attacker_eye_gaze",
+   "spatial_offset_rule": "ball_still_far_so_higher",
+   "action_counts": {
+    "header_contest": 1,
+    "aerial_duel": 6,
+    "volley_strike": 1,
+    "goalkeeper_save": 0,
+    "cross_pass": 0
+   },
+   "cue_counts": {
+    "attacker_eye_gaze": 10,
+    "head_position": 1,
+    "body_shape": 3,
+    "limb_extension": 5,
+    "jump_elevation": 3,
+    "face_tension": 2,
+    "who_wins_the_ball": 0,
+    "experience_feel": 3
+   },
+   "offset_rule_counts": {
+    "above_and_ahead_of_forehead": 0,
+    "between_contested_heads": 0,
+    "ball_still_far_so_higher": 1,
+    "ball_close_so_lower": 0,
+    "follow_one_player_for_height": 0
+   },
+   "judge_cues": {
+    "H": "attacker_eye_gaze",
+    "B": "attacker_eye_gaze",
+    "K": "limb_extension",
+    "C": "attacker_eye_gaze",
+    "F": "attacker_eye_gaze"
+   },
+   "judge_cue_counts": {
+    "H": {
+     "attacker_eye_gaze": 2,
+     "head_position": 0,
+     "body_shape": 1,
+     "limb_extension": 1,
+     "jump_elevation": 1,
+     "face_tension": 0,
+     "who_wins_the_ball": 0,
+     "experience_feel": 0
+    },
+    "B": {
+     "attacker_eye_gaze": 2,
+     "head_position": 0,
+     "body_shape": 0,
+     "limb_extension": 1,
+     "jump_elevation": 1,
+     "face_tension": 1,
+     "who_wins_the_ball": 0,
+     "experience_feel": 1
+    },
+    "K": {
+     "attacker_eye_gaze": 1,
+     "head_position": 0,
+     "body_shape": 1,
+     "limb_extension": 2,
+     "jump_elevation": 1,
+     "face_tension": 1,
+     "who_wins_the_ball": 0,
+     "experience_feel": 1
+    },
+    "C": {
+     "attacker_eye_gaze": 1,
+     "head_position": 1,
+     "body_shape": 0,
+     "limb_extension": 0,
+     "jump_elevation": 0,
+     "face_tension": 0,
+     "who_wins_the_ball": 0,
+     "experience_feel": 0
+    },
+    "F": {
+     "attacker_eye_gaze": 4,
+     "head_position": 0,
+     "body_shape": 1,
+     "limb_extension": 1,
+     "jump_elevation": 0,
+     "face_tension": 0,
+     "who_wins_the_ball": 0,
+     "experience_feel": 0
+    }
+   },
+   "panel_spread_x": 365,
+   "panel_spread_y": 234
+  },
+  {
+   "comp": 19,
+   "image": "raw_data/images/comp_19.jpg",
+   "width": 4416,
+   "height": 3336,
+   "judge_x": 2178,
+   "judge_y": 650,
+   "winner_x": 2178,
+   "winner_y": 653,
+   "hand_marked_eyes": [
+    [
+     1921,
+     1943
+    ],
+    [
+     2429,
+     1766
+    ]
+   ],
+   "judge_picks": [
+    {
+     "judge": "E",
+     "x": 2216,
+     "y": 540,
+     "solved_from_average": false
+    },
+    {
+     "judge": "J",
+     "x": 2213,
+     "y": 684,
+     "solved_from_average": false
+    },
+    {
+     "judge": "I",
+     "x": 2106,
+     "y": 574,
+     "solved_from_average": false
+    },
+    {
+     "judge": "F",
+     "x": 2123,
+     "y": 840,
+     "solved_from_average": false
+    },
+    {
+     "judge": "G",
+     "x": 2230,
+     "y": 613,
+     "solved_from_average": false
+    }
+   ],
+   "transcript": true,
+   "primary_action_type": "aerial_duel",
+   "dominant_cue": "attacker_eye_gaze",
+   "spatial_offset_rule": "ball_close_so_lower",
+   "action_counts": {
+    "header_contest": 4,
+    "aerial_duel": 5,
+    "volley_strike": 0,
+    "goalkeeper_save": 1,
+    "cross_pass": 0
+   },
+   "cue_counts": {
+    "attacker_eye_gaze": 8,
+    "head_position": 4,
+    "body_shape": 4,
+    "limb_extension": 0,
+    "jump_elevation": 2,
+    "face_tension": 1,
+    "who_wins_the_ball": 3,
+    "experience_feel": 1
+   },
+   "offset_rule_counts": {
+    "above_and_ahead_of_forehead": 0,
+    "between_contested_heads": 0,
+    "ball_still_far_so_higher": 0,
+    "ball_close_so_lower": 2,
+    "follow_one_player_for_height": 0
+   },
+   "judge_cues": {
+    "E": "attacker_eye_gaze",
+    "J": "attacker_eye_gaze",
+    "I": "attacker_eye_gaze",
+    "G": "attacker_eye_gaze",
+    "F": "jump_elevation"
+   },
+   "judge_cue_counts": {
+    "E": {
+     "attacker_eye_gaze": 2,
+     "head_position": 1,
+     "body_shape": 2,
+     "limb_extension": 0,
+     "jump_elevation": 1,
+     "face_tension": 1,
+     "who_wins_the_ball": 0,
+     "experience_feel": 0
+    },
+    "J": {
+     "attacker_eye_gaze": 1,
+     "head_position": 1,
+     "body_shape": 0,
+     "limb_extension": 0,
+     "jump_elevation": 0,
+     "face_tension": 0,
+     "who_wins_the_ball": 1,
+     "experience_feel": 0
+    },
+    "I": {
+     "attacker_eye_gaze": 2,
+     "head_position": 1,
+     "body_shape": 1,
+     "limb_extension": 0,
+     "jump_elevation": 0,
+     "face_tension": 0,
+     "who_wins_the_ball": 1,
+     "experience_feel": 0
+    },
+    "G": {
+     "attacker_eye_gaze": 3,
+     "head_position": 1,
+     "body_shape": 1,
+     "limb_extension": 0,
+     "jump_elevation": 0,
+     "face_tension": 0,
+     "who_wins_the_ball": 0,
+     "experience_feel": 0
+    },
+    "F": {
+     "attacker_eye_gaze": 0,
+     "head_position": 0,
+     "body_shape": 0,
+     "limb_extension": 0,
+     "jump_elevation": 1,
+     "face_tension": 0,
+     "who_wins_the_ball": 1,
+     "experience_feel": 0
+    }
+   },
+   "panel_spread_x": 124,
+   "panel_spread_y": 300
+  },
+  {
+   "comp": 20,
+   "image": "raw_data/images/comp_20.jpg",
+   "width": 4416,
+   "height": 3336,
+   "judge_x": 2031,
+   "judge_y": 1315,
+   "winner_x": 2032,
+   "winner_y": 1316,
+   "hand_marked_eyes": [
+    [
+     1678,
+     2009
+    ],
+    [
+     2274,
+     2318
+    ]
+   ],
+   "judge_picks": [
+    {
+     "judge": "D",
+     "x": 1975,
+     "y": 1029,
+     "solved_from_average": false
+    },
+    {
+     "judge": "H",
+     "x": 2196,
+     "y": 1487,
+     "solved_from_average": false
+    },
+    {
+     "judge": "B",
+     "x": 1921,
+     "y": 1358,
+     "solved_from_average": false
+    },
+    {
+     "judge": "F",
+     "x": 2194,
+     "y": 1316,
+     "solved_from_average": false
+    },
+    {
+     "judge": "K",
+     "x": 1867,
+     "y": 1383,
+     "solved_from_average": false
+    }
+   ],
+   "transcript": true,
+   "primary_action_type": "header_contest",
+   "dominant_cue": "attacker_eye_gaze",
+   "spatial_offset_rule": "between_contested_heads",
+   "action_counts": {
+    "header_contest": 4,
+    "aerial_duel": 1,
+    "volley_strike": 2,
+    "goalkeeper_save": 0,
+    "cross_pass": 0
+   },
+   "cue_counts": {
+    "attacker_eye_gaze": 14,
+    "head_position": 2,
+    "body_shape": 3,
+    "limb_extension": 4,
+    "jump_elevation": 1,
+    "face_tension": 2,
+    "who_wins_the_ball": 2,
+    "experience_feel": 1
+   },
+   "offset_rule_counts": {
+    "above_and_ahead_of_forehead": 0,
+    "between_contested_heads": 3,
+    "ball_still_far_so_higher": 0,
+    "ball_close_so_lower": 2,
+    "follow_one_player_for_height": 0
+   },
+   "judge_cues": {
+    "D": "attacker_eye_gaze",
+    "B": "attacker_eye_gaze",
+    "F": "attacker_eye_gaze",
+    "K": "attacker_eye_gaze"
+   },
+   "judge_cue_counts": {
+    "D": {
+     "attacker_eye_gaze": 5,
+     "head_position": 0,
+     "body_shape": 2,
+     "limb_extension": 1,
+     "jump_elevation": 0,
+     "face_tension": 1,
+     "who_wins_the_ball": 2,
+     "experience_feel": 0
+    },
+    "H": {
+     "attacker_eye_gaze": 0,
+     "head_position": 0,
+     "body_shape": 0,
+     "limb_extension": 0,
+     "jump_elevation": 0,
+     "face_tension": 0,
+     "who_wins_the_ball": 0,
+     "experience_feel": 0
+    },
+    "B": {
+     "attacker_eye_gaze": 2,
+     "head_position": 0,
+     "body_shape": 1,
+     "limb_extension": 2,
+     "jump_elevation": 1,
+     "face_tension": 1,
+     "who_wins_the_ball": 0,
+     "experience_feel": 0
+    },
+    "F": {
+     "attacker_eye_gaze": 4,
+     "head_position": 0,
+     "body_shape": 0,
+     "limb_extension": 0,
+     "jump_elevation": 0,
+     "face_tension": 0,
+     "who_wins_the_ball": 0,
+     "experience_feel": 0
+    },
+    "K": {
+     "attacker_eye_gaze": 3,
+     "head_position": 2,
+     "body_shape": 0,
+     "limb_extension": 1,
+     "jump_elevation": 0,
+     "face_tension": 0,
+     "who_wins_the_ball": 0,
+     "experience_feel": 0
+    }
+   },
+   "panel_spread_x": 329,
+   "panel_spread_y": 458
+  },
+  {
+   "comp": 21,
+   "image": "raw_data/images/comp_21.jpg",
+   "width": 4416,
+   "height": 3336,
+   "judge_x": 2296,
+   "judge_y": 1063,
+   "winner_x": 2296,
+   "winner_y": 1063,
+   "hand_marked_eyes": [
+    [
+     2009,
+     2031
+    ],
+    [
+     2517,
+     2164
+    ]
+   ],
+   "judge_picks": [
+    {
+     "judge": "A",
+     "x": 2224,
+     "y": 964,
+     "solved_from_average": true
+    },
+    {
+     "judge": "C",
+     "x": 2231,
+     "y": 1177,
+     "solved_from_average": true
+    },
+    {
+     "judge": "D",
+     "x": 2193,
+     "y": 953,
+     "solved_from_average": true
+    },
+    {
+     "judge": "L",
+     "x": 2543,
+     "y": 923,
+     "solved_from_average": false
+    },
+    {
+     "judge": "G",
+     "x": 2289,
+     "y": 1297,
+     "solved_from_average": false
+    }
+   ],
+   "transcript": true,
+   "primary_action_type": "header_contest",
+   "dominant_cue": "attacker_eye_gaze",
+   "spatial_offset_rule": "ball_still_far_so_higher",
+   "action_counts": {
+    "header_contest": 3,
+    "aerial_duel": 1,
+    "volley_strike": 0,
+    "goalkeeper_save": 0,
+    "cross_pass": 0
+   },
+   "cue_counts": {
+    "attacker_eye_gaze": 12,
+    "head_position": 1,
+    "body_shape": 4,
+    "limb_extension": 1,
+    "jump_elevation": 1,
+    "face_tension": 2,
+    "who_wins_the_ball": 3,
+    "experience_feel": 1
+   },
+   "offset_rule_counts": {
+    "above_and_ahead_of_forehead": 0,
+    "between_contested_heads": 1,
+    "ball_still_far_so_higher": 3,
+    "ball_close_so_lower": 1,
+    "follow_one_player_for_height": 0
+   },
+   "judge_cues": {
+    "A": "body_shape",
+    "D": "attacker_eye_gaze",
+    "L": "attacker_eye_gaze",
+    "G": "attacker_eye_gaze"
+   },
+   "judge_cue_counts": {
+    "A": {
+     "attacker_eye_gaze": 0,
+     "head_position": 0,
+     "body_shape": 2,
+     "limb_extension": 0,
+     "jump_elevation": 1,
+     "face_tension": 2,
+     "who_wins_the_ball": 0,
+     "experience_feel": 0
+    },
+    "C": {
+     "attacker_eye_gaze": 0,
+     "head_position": 0,
+     "body_shape": 0,
+     "limb_extension": 0,
+     "jump_elevation": 0,
+     "face_tension": 0,
+     "who_wins_the_ball": 0,
+     "experience_feel": 0
+    },
+    "D": {
+     "attacker_eye_gaze": 4,
+     "head_position": 0,
+     "body_shape": 0,
+     "limb_extension": 0,
+     "jump_elevation": 0,
+     "face_tension": 0,
+     "who_wins_the_ball": 2,
+     "experience_feel": 0
+    },
+    "L": {
+     "attacker_eye_gaze": 4,
+     "head_position": 0,
+     "body_shape": 1,
+     "limb_extension": 1,
+     "jump_elevation": 0,
+     "face_tension": 0,
+     "who_wins_the_ball": 0,
+     "experience_feel": 0
+    },
+    "G": {
+     "attacker_eye_gaze": 4,
+     "head_position": 1,
+     "body_shape": 1,
+     "limb_extension": 0,
+     "jump_elevation": 0,
+     "face_tension": 0,
+     "who_wins_the_ball": 1,
+     "experience_feel": 0
+    }
+   },
+   "panel_spread_x": 350,
+   "panel_spread_y": 374
+  },
+  {
+   "comp": 22,
+   "image": "raw_data/images/comp_22.jpg",
+   "width": 4416,
+   "height": 3336,
+   "judge_x": 2241,
+   "judge_y": 1196,
+   "winner_x": 2241,
+   "winner_y": 1196,
+   "hand_marked_eyes": [
+    [
+     2230,
+     1987
+    ],
+    [
+     2716,
+     1965
+    ]
+   ],
+   "judge_picks": null,
+   "transcript": true,
+   "primary_action_type": "header_contest",
+   "dominant_cue": "attacker_eye_gaze",
+   "spatial_offset_rule": null,
+   "action_counts": {
+    "header_contest": 2,
+    "aerial_duel": 1,
+    "volley_strike": 1,
+    "goalkeeper_save": 0,
+    "cross_pass": 1
+   },
+   "cue_counts": {
+    "attacker_eye_gaze": 9,
+    "head_position": 1,
+    "body_shape": 2,
+    "limb_extension": 0,
+    "jump_elevation": 1,
+    "face_tension": 1,
+    "who_wins_the_ball": 2,
+    "experience_feel": 3
+   },
+   "offset_rule_counts": {
+    "above_and_ahead_of_forehead": 0,
+    "between_contested_heads": 0,
+    "ball_still_far_so_higher": 0,
+    "ball_close_so_lower": 0,
+    "follow_one_player_for_height": 0
+   },
+   "judge_cues": {
+    "E": "attacker_eye_gaze",
+    "H": "face_tension",
+    "K": "attacker_eye_gaze",
+    "F": "experience_feel"
+   },
+   "judge_cue_counts": {
+    "E": {
+     "attacker_eye_gaze": 3,
+     "head_position": 0,
+     "body_shape": 2,
+     "limb_extension": 0,
+     "jump_elevation": 1,
+     "face_tension": 0,
+     "who_wins_the_ball": 0,
+     "experience_feel": 0
+    },
+    "H": {
+     "attacker_eye_gaze": 0,
+     "head_position": 0,
+     "body_shape": 0,
+     "limb_extension": 0,
+     "jump_elevation": 0,
+     "face_tension": 1,
+     "who_wins_the_ball": 1,
+     "experience_feel": 0
+    },
+    "K": {
+     "attacker_eye_gaze": 6,
+     "head_position": 1,
+     "body_shape": 0,
+     "limb_extension": 0,
+     "jump_elevation": 0,
+     "face_tension": 0,
+     "who_wins_the_ball": 1,
+     "experience_feel": 1
+    },
+    "F": {
+     "attacker_eye_gaze": 0,
+     "head_position": 0,
+     "body_shape": 0,
+     "limb_extension": 0,
+     "jump_elevation": 0,
+     "face_tension": 0,
+     "who_wins_the_ball": 0,
+     "experience_feel": 1
+    }
+   }
+  },
+  {
+   "comp": 23,
+   "image": "raw_data/images/comp_23.jpg",
+   "width": 4416,
+   "height": 3336,
+   "judge_x": 2062,
+   "judge_y": 1412,
+   "winner_x": 2061,
+   "winner_y": 1412,
+   "hand_marked_eyes": [
+    [
+     2009,
+     2252
+    ],
+    [
+     2716,
+     1965
+    ]
+   ],
+   "judge_picks": [
+    {
+     "judge": "C",
+     "x": 2024,
+     "y": 1817,
+     "solved_from_average": false
+    },
+    {
+     "judge": "A",
+     "x": 2069,
+     "y": 1478,
+     "solved_from_average": false
+    },
+    {
+     "judge": "I",
+     "x": 1923,
+     "y": 1301,
+     "solved_from_average": false
+    },
+    {
+     "judge": "D",
+     "x": 2122,
+     "y": 1394,
+     "solved_from_average": false
+    },
+    {
+     "judge": "G",
+     "x": 2171,
+     "y": 1072,
+     "solved_from_average": false
+    }
+   ],
+   "transcript": true,
+   "primary_action_type": "header_contest",
+   "dominant_cue": "attacker_eye_gaze",
+   "spatial_offset_rule": "between_contested_heads",
+   "action_counts": {
+    "header_contest": 2,
+    "aerial_duel": 0,
+    "volley_strike": 1,
+    "goalkeeper_save": 1,
+    "cross_pass": 2
+   },
+   "cue_counts": {
+    "attacker_eye_gaze": 17,
+    "head_position": 1,
+    "body_shape": 3,
+    "limb_extension": 3,
+    "jump_elevation": 0,
+    "face_tension": 0,
+    "who_wins_the_ball": 2,
+    "experience_feel": 1
+   },
+   "offset_rule_counts": {
+    "above_and_ahead_of_forehead": 0,
+    "between_contested_heads": 2,
+    "ball_still_far_so_higher": 2,
+    "ball_close_so_lower": 1,
+    "follow_one_player_for_height": 0
+   },
+   "judge_cues": {
+    "C": "attacker_eye_gaze",
+    "A": "attacker_eye_gaze",
+    "I": "attacker_eye_gaze",
+    "D": "attacker_eye_gaze",
+    "G": "attacker_eye_gaze"
+   },
+   "judge_cue_counts": {
+    "C": {
+     "attacker_eye_gaze": 1,
+     "head_position": 0,
+     "body_shape": 0,
+     "limb_extension": 1,
+     "jump_elevation": 0,
+     "face_tension": 0,
+     "who_wins_the_ball": 1,
+     "experience_feel": 0
+    },
+    "A": {
+     "attacker_eye_gaze": 8,
+     "head_position": 0,
+     "body_shape": 2,
+     "limb_extension": 2,
+     "jump_elevation": 0,
+     "face_tension": 0,
+     "who_wins_the_ball": 0,
+     "experience_feel": 0
+    },
+    "I": {
+     "attacker_eye_gaze": 2,
+     "head_position": 0,
+     "body_shape": 1,
+     "limb_extension": 0,
+     "jump_elevation": 0,
+     "face_tension": 0,
+     "who_wins_the_ball": 0,
+     "experience_feel": 0
+    },
+    "D": {
+     "attacker_eye_gaze": 3,
+     "head_position": 0,
+     "body_shape": 0,
+     "limb_extension": 0,
+     "jump_elevation": 0,
+     "face_tension": 0,
+     "who_wins_the_ball": 1,
+     "experience_feel": 0
+    },
+    "G": {
+     "attacker_eye_gaze": 3,
+     "head_position": 1,
+     "body_shape": 0,
+     "limb_extension": 0,
+     "jump_elevation": 0,
+     "face_tension": 0,
+     "who_wins_the_ball": 0,
+     "experience_feel": 0
+    }
+   },
+   "panel_spread_x": 248,
+   "panel_spread_y": 745
+  },
+  {
+   "comp": 24,
+   "image": "raw_data/images/comp_24.jpg",
+   "width": 4416,
+   "height": 3336,
+   "judge_x": 2095,
+   "judge_y": 1203,
+   "winner_x": 2095,
+   "winner_y": 1203,
+   "hand_marked_eyes": [
+    [
+     2009,
+     2120
+    ],
+    [
+     2672,
+     2186
+    ]
+   ],
+   "judge_picks": null,
+   "transcript": false
+  },
+  {
+   "comp": 25,
+   "image": "raw_data/images/comp_25.jpg",
+   "width": 4416,
+   "height": 3336,
+   "judge_x": 2369,
+   "judge_y": 1011,
+   "winner_x": 2369,
+   "winner_y": 1012,
+   "hand_marked_eyes": [
+    [
+     1612,
+     1766
+    ],
+    [
+     2243,
+     1899
+    ],
+    [
+     2804,
+     2031
+    ]
+   ],
+   "judge_picks": null,
+   "transcript": false
+  },
+  {
+   "comp": 26,
+   "image": "raw_data/images/comp_26.jpg",
+   "width": 4416,
+   "height": 3336,
+   "judge_x": 2177,
+   "judge_y": 1208,
+   "winner_x": 2179,
+   "winner_y": 1208,
+   "hand_marked_eyes": [
+    [
+     1921,
+     2009
+    ],
+    [
+     2495,
+     2009
+    ]
+   ],
+   "judge_picks": null,
+   "transcript": false
+  },
+  {
+   "comp": 27,
+   "image": "raw_data/images/comp_27.jpg",
+   "width": 4416,
+   "height": 3336,
+   "judge_x": 2152,
+   "judge_y": 867,
+   "winner_x": 2152,
+   "winner_y": 868,
+   "hand_marked_eyes": [
+    [
+     2120,
+     1766
+    ],
+    [
+     2650,
+     1766
+    ]
+   ],
+   "judge_picks": null,
+   "transcript": true,
+   "primary_action_type": "aerial_duel",
+   "dominant_cue": "attacker_eye_gaze",
+   "spatial_offset_rule": "between_contested_heads",
+   "action_counts": {
+    "header_contest": 2,
+    "aerial_duel": 8,
+    "volley_strike": 1,
+    "goalkeeper_save": 0,
+    "cross_pass": 0
+   },
+   "cue_counts": {
+    "attacker_eye_gaze": 11,
+    "head_position": 3,
+    "body_shape": 2,
+    "limb_extension": 3,
+    "jump_elevation": 7,
+    "face_tension": 2,
+    "who_wins_the_ball": 0,
+    "experience_feel": 1
+   },
+   "offset_rule_counts": {
+    "above_and_ahead_of_forehead": 0,
+    "between_contested_heads": 2,
+    "ball_still_far_so_higher": 2,
+    "ball_close_so_lower": 0,
+    "follow_one_player_for_height": 0
+   },
+   "judge_cues": {
+    "A": "attacker_eye_gaze",
+    "C": "jump_elevation",
+    "E": "attacker_eye_gaze",
+    "H": "limb_extension"
+   },
+   "judge_cue_counts": {
+    "A": {
+     "attacker_eye_gaze": 3,
+     "head_position": 0,
+     "body_shape": 1,
+     "limb_extension": 0,
+     "jump_elevation": 0,
+     "face_tension": 0,
+     "who_wins_the_ball": 0,
+     "experience_feel": 0
+    },
+    "C": {
+     "attacker_eye_gaze": 3,
+     "head_position": 1,
+     "body_shape": 0,
+     "limb_extension": 1,
+     "jump_elevation": 4,
+     "face_tension": 1,
+     "who_wins_the_ball": 0,
+     "experience_feel": 0
+    },
+    "E": {
+     "attacker_eye_gaze": 4,
+     "head_position": 2,
+     "body_shape": 1,
+     "limb_extension": 0,
+     "jump_elevation": 2,
+     "face_tension": 0,
+     "who_wins_the_ball": 0,
+     "experience_feel": 0
+    },
+    "H": {
+     "attacker_eye_gaze": 1,
+     "head_position": 0,
+     "body_shape": 0,
+     "limb_extension": 2,
+     "jump_elevation": 1,
+     "face_tension": 1,
+     "who_wins_the_ball": 0,
+     "experience_feel": 1
+    }
+   }
+  },
+  {
+   "comp": 28,
+   "image": "raw_data/images/comp_28.jpg",
+   "width": 4416,
+   "height": 3336,
+   "judge_x": 2112,
+   "judge_y": 1288,
+   "winner_x": 2112,
+   "winner_y": 1288,
+   "hand_marked_eyes": [
+    [
+     2120,
+     2100
+    ],
+    [
+     2790,
+     2100
+    ]
+   ],
+   "judge_picks": null,
+   "transcript": true,
+   "primary_action_type": "header_contest",
+   "dominant_cue": "attacker_eye_gaze",
+   "spatial_offset_rule": "above_and_ahead_of_forehead",
+   "action_counts": {
+    "header_contest": 3,
+    "aerial_duel": 3,
+    "volley_strike": 0,
+    "goalkeeper_save": 0,
+    "cross_pass": 0
+   },
+   "cue_counts": {
+    "attacker_eye_gaze": 15,
+    "head_position": 5,
+    "body_shape": 5,
+    "limb_extension": 4,
+    "jump_elevation": 3,
+    "face_tension": 3,
+    "who_wins_the_ball": 1,
+    "experience_feel": 0
+   },
+   "offset_rule_counts": {
+    "above_and_ahead_of_forehead": 1,
+    "between_contested_heads": 0,
+    "ball_still_far_so_higher": 1,
+    "ball_close_so_lower": 0,
+    "follow_one_player_for_height": 0
+   },
+   "judge_cues": {
+    "E": "attacker_eye_gaze",
+    "D": "attacker_eye_gaze",
+    "G": "attacker_eye_gaze"
+   },
+   "judge_cue_counts": {
+    "E": {
+     "attacker_eye_gaze": 4,
+     "head_position": 3,
+     "body_shape": 1,
+     "limb_extension": 3,
+     "jump_elevation": 2,
+     "face_tension": 3,
+     "who_wins_the_ball": 1,
+     "experience_feel": 0
+    },
+    "D": {
+     "attacker_eye_gaze": 8,
+     "head_position": 2,
+     "body_shape": 2,
+     "limb_extension": 0,
+     "jump_elevation": 1,
+     "face_tension": 0,
+     "who_wins_the_ball": 0,
+     "experience_feel": 0
+    },
+    "G": {
+     "attacker_eye_gaze": 3,
+     "head_position": 0,
+     "body_shape": 2,
+     "limb_extension": 1,
+     "jump_elevation": 0,
+     "face_tension": 0,
+     "who_wins_the_ball": 0,
+     "experience_feel": 0
+    }
+   }
+  }
+ ],
+ "judge_panel_notes": {
+  "A": {
+   "top_cues": [
+    "attacker_eye_gaze (45)",
+    "body_shape (16)",
+    "face_tension (7)"
+   ],
+   "rounds": 9
+  },
+  "B": {
+   "top_cues": [
+    "attacker_eye_gaze (24)",
+    "jump_elevation (14)",
+    "face_tension (10)"
+   ],
+   "rounds": 8
+  },
+  "C": {
+   "top_cues": [
+    "attacker_eye_gaze (11)",
+    "head_position (5)",
+    "jump_elevation (5)"
+   ],
+   "rounds": 8
+  },
+  "D": {
+   "top_cues": [
+    "attacker_eye_gaze (45)",
+    "body_shape (19)",
+    "who_wins_the_ball (11)"
+   ],
+   "rounds": 9
+  },
+  "E": {
+   "top_cues": [
+    "attacker_eye_gaze (23)",
+    "jump_elevation (12)",
+    "head_position (10)"
+   ],
+   "rounds": 9
+  },
+  "F": {
+   "top_cues": [
+    "attacker_eye_gaze (13)",
+    "head_position (4)",
+    "body_shape (2)"
+   ],
+   "rounds": 8
+  },
+  "G": {
+   "top_cues": [
+    "attacker_eye_gaze (19)",
+    "body_shape (14)",
+    "head_position (9)"
+   ],
+   "rounds": 7
+  },
+  "H": {
+   "top_cues": [
+    "attacker_eye_gaze (11)",
+    "who_wins_the_ball (6)",
+    "body_shape (4)"
+   ],
+   "rounds": 8
+  },
+  "I": {
+   "top_cues": [
+    "attacker_eye_gaze (14)",
+    "body_shape (8)",
+    "who_wins_the_ball (4)"
+   ],
+   "rounds": 4
+  },
+  "J": {
+   "top_cues": [
+    "attacker_eye_gaze (7)",
+    "head_position (3)",
+    "who_wins_the_ball (3)"
+   ],
+   "rounds": 3
+  },
+  "K": {
+   "top_cues": [
+    "attacker_eye_gaze (12)",
+    "head_position (3)",
+    "limb_extension (3)"
+   ],
+   "rounds": 4
+  },
+  "L": {
+   "top_cues": [
+    "attacker_eye_gaze (11)",
+    "jump_elevation (2)",
+    "face_tension (2)"
+   ],
+   "rounds": 2
+  }
+ }
+}
