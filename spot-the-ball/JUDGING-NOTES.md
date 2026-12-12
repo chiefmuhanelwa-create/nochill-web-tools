@@ -141,3 +141,32 @@ Worst: comp 3 (615), comp 1 (474). Comps 12–28 were used to set its numbers, s
 - Height is now the bigger error: up–down misses 120–145 px vs left–right 60–100. The judges' height ratio
   ran from 0.37 to 0.73. Nothing tested predicts it: a straight line on eye height, head pitch, recent rounds only.
 - Zero rounds within 6 px under any version. Zero within 50 px under the board.
+
+## The five judges, pick by pick (study/judges.py)
+
+From the judging videos: all five individual picks for 13 rounds (9–16, 18–21, 23), 65 picks. Judges are letters, not names.
+Garbled numbers were solved from the published average and are flagged.
+
+**How far apart the judges are.**
+- Within one round they spread a median 131 px left–right and 193 px up–down.
+- So their five-pick average moves about 105 px by chance alone. No model can reliably beat that.
+- A single real judge lands a median 190 px from the final average. Closest ever: 44 px.
+- The board's honest miss (about 150 px) is already closer than a typical judge, and not far above the 105 px floor.
+
+**What they say they use** (mentions across 17 videos): eyes and eye lines 235 · body and shoulders 77 · head and
+forehead 62 · legs, feet and jump 41 · who is winning the ball 40 · face expression 36 · arms and hands 35 ·
+experience and feel 33 · neck 4 · hair 4 · shadow 0. Hair barely features.
+
+**Each judge's habit** (vs the final average, judges with 3+ rounds): D picks high (−226 px), E high (−160),
+B low (+164). Left–right habits are small, except K (−147) and H (+102).
+Knowing the panel improved height in only 7 of 13 rounds, and the panel isn't known until after entries close. Not used.
+
+**Five cue-based judges, averaged.** Built an eye-line judge, face-lean judge, attacker judge, history judge and
+recent-lean judge, then averaged them like the real panel. Rounds 18–28: 177 px, worse than the face-lean judge alone (147).
+Averaging only helps when each judge is decent. The eye-line (621 px) and attacker (291 px) judges are not.
+
+**What changed on the board.** X is now 2/3 face-lean pick + 1/3 past average X (2245). It cut the left–right miss in every test:
+forward 18–28 68 → 48 px, forward 16–28 73 → 53, each-from-the-other-27 80 → 66. A strong lean over-shoots on its own.
+The board now draws the sweet spot: a solid ring (150 px, half of past Judges' Positions landed inside in forward testing)
+and a dashed ring (330 px, 80%). Based on 13 rounds, so treat the rings as rough.
+Competition 29 with this rule: X about 1937–1956, Y 799.

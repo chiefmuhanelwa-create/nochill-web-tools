@@ -48,7 +48,7 @@
     <ol class="hint steps">
       <li>Load the whole game image (not cropped). Use the full-size image if you have it.</li>
       <li>With <b>Player's eyes</b> on, tap between the eyes of each player going for the ball. Use the magnifier to tap precisely.</li>
-      <li>Press <b>Read face direction</b>. The orange dot is the best-tested pick. The first press needs internet.</li>
+      <li>Press <b>Read face direction</b>. The orange dot is the best-tested pick and the orange rings are the sweet spot. The first press needs internet.</li>
     </ol>
     <div class="row">
       <button data-mode="eye" class="on">Player's eyes</button>
@@ -83,7 +83,7 @@
       <div><span style="background:var(--green)"></span>Adjusted by past judges</div>
       <div><span style="background:var(--red)"></span>Judges' ball (past)</div>
       <div><span style="background:var(--blue)"></span>My entry (past)</div>
-      <div><span style="background:#ff9f1c"></span>Face-direction guess</div>
+      <div><span style="background:#ff9f1c"></span>Best pick, with sweet-spot rings</div>
       <div><span style="background:#c77dff"></span>Judges' Position, comps 1–28 (from result pages)</div>
     </div>
     <div id="result" class="stat"></div>
@@ -124,6 +124,12 @@ const MODEL = { ratio: 0.544, ratioSd: 0.094, x: 2245, xSd: 211 };
 // Predicting comps 18–28 from earlier rounds only, it missed left–right by 68 px (median), 122 px in total.
 // Leans outside -0.40..0.30 were never seen in those rounds, so the shift is extrapolated there.
 const FACE = { a: 51, b: 1143, leanMin: -0.40, leanMax: 0.30 };
+// Replaying comps 1-28 (study/backtest.py): taking 2/3 of the face pick and 1/3 of the past average X cut the
+// left-right miss in every test (forward 18-28: 68 -> 48 px), because a strong lean over-shoots on its own.
+const SHRINK = 2 / 3;
+// Forward test, comps 16-28: half the Judges' Positions landed within 150 px of the pick, 80% within 330 px.
+// Judges disagree so much that their five-pick average moves about 105 px by chance, so a tighter ring would be false precision.
+const ZONE = { half: 150, most: 330 };
 const MP = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.4.0';
 const MP_MODEL = 'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/latest/face_landmarker.task';
 let landmarker = null;
@@ -163,7 +169,7 @@ function faceGuess() {
   const lean = found.reduce((s, f) => s + f.dx, 0) / found.length;
   const mid = marks.eyes.reduce((s, e) => s + e.x, 0) / marks.eyes.length * 4416;
   const topY = Math.min(...marks.eyes.map(e => e.y)) * 3336;
-  return { X: Math.round(mid + FACE.a + FACE.b * lean), Y: Math.round(topY * MODEL.ratio), lean, found: found.length };
+  return { X: Math.round(SHRINK * (mid + FACE.a + FACE.b * lean) + (1 - SHRINK) * MODEL.x), Y: Math.round(topY * MODEL.ratio), lean, found: found.length };
 }
 document.getElementById('faceBtn').onclick = async function () {
   if (!img || !marks.eyes.length) { marks.faces = 'noeyes'; draw(); return; }
@@ -345,7 +351,13 @@ function draw() {
       ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(a.x + f.dx / n * 60, a.y + f.dy / n * 60); ctx.stroke();
     });
     const fg = faceGuess();
-    if (fg && !fg.none) dot({ x: fg.X / 4416, y: fg.Y / 3336 }, '#ff9f1c', 7);
+    if (fg && !fg.none) {
+      const q = px({ x: fg.X / 4416, y: fg.Y / 3336 }), k = cv.width / 4416;
+      ctx.strokeStyle = 'rgba(255,159,28,.9)'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(q.x, q.y, ZONE.half * k, 0, Math.PI * 2); ctx.stroke();
+      ctx.setLineDash([6, 6]); ctx.beginPath(); ctx.arc(q.x, q.y, ZONE.most * k, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
+      dot({ x: fg.X / 4416, y: fg.Y / 3336 }, '#ff9f1c', 7);
+    }
   }
   if (marks.judged) dot(marks.judged, '#ff5a5a');
   if (marks.mine) dot(marks.mine, '#4da3ff');
@@ -388,7 +400,7 @@ function faceText() {
   const fg = faceGuess();
   if (!fg) return '';
   if (fg.none) return `<span style="color:var(--red)">No faces found. Tap nearer the middle of each face, or use the full-size image.</span><br>`;
-  let h = `Face-direction guess: <b>X ${fg.X}, Y ${fg.Y}</b> (orange). Average face lean ${fg.lean.toFixed(2)}. In testing it missed by 122 px (median), 68 px left–right. Winners were within 6 px.<br>`;
+  let h = `Face-direction guess: <b>X ${fg.X}, Y ${fg.Y}</b> (orange). Average face lean ${fg.lean.toFixed(2)}. In testing it missed by about 150 px (median), 50 px left–right. Winners were within 6 px.<br>Sweet spot: the solid orange ring held half of past Judges' Positions, the dashed ring 80%. Five real judges sit about 190 px from their own average, so the ring is as tight as the data allows.<br>`;
   if (fg.found < marks.eyes.length) h += `<span style="color:var(--red)">Only ${fg.found} of ${marks.eyes.length} faces read. The guess uses those only.</span><br>`;
   if (fg.lean < FACE.leanMin || fg.lean > FACE.leanMax) h += `<span style="color:var(--red)">This lean is outside anything in the tested rounds (${FACE.leanMin.toFixed(2)} to +${FACE.leanMax.toFixed(2)}). The left–right shift is a stretch.</span><br>`;
   if (img.naturalWidth < 2000) h += `<span class="hint">This image is ${img.naturalWidth} px wide. Faces were read from a small copy. Use the full-size image if you can.</span><br>`;
