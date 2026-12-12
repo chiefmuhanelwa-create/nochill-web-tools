@@ -73,3 +73,12 @@ I marked the point between each player's eyes on all 25 game images, then tested
 - **The gap:** the best method misses by about 236 px. Winners were within 6 px. No model built from 25 rounds closes that gap.
 
 The images themselves are not stored in this repo. They belong to Dream Drive. Only the eye coordinates are kept, inside `index.html`.
+
+## Checked against an outside study (Dream Drive Judging Pattern Analysis, PDF)
+
+- **Its coordinates match.** All 27 Judges' Positions in its table match the official result pages. It added Competitions 9, 11 and 13. I checked those on the result pages and added them to the board (now 28).
+- **Its accuracy claim does not hold up.** It claims a 91 px average miss on 11 photos. Those are the same photos its rules were tuned on, with per-image adjustments. Its main source is listed as "unknown_url".
+- **The one real test failed.** It wrote a Competition 28 pick before the result: X 2231, Y 1035 to 1135. The judges' spot was X 2112, Y 1288. That's a miss of 194 to 280 px. The judges went 2.9 head-heights above the eyes. The study's range was 3.44 to 4.31.
+- **Its rule on my eye marks:** I let it pick the better player every time, which flatters it. It still missed by 197 px median across 25 rounds. My eye model missed by 226. The past average missed by 277.
+- **Where we agree:** height above the players' eyes is the only signal. Sight lines crossing in the sky mislead. Hands and arms mean nothing. In Competition 10, each judge was 94 to 220 px from the final average.
+- **Conclusion:** any method misses by about 200 px, and the winners land within 6 px. Neither study closes that gap.
