@@ -57,7 +57,7 @@
         </select>
       </label>
     </div>
-    <p class="hint">Player's eyes: tap between the eyes of each player going for the ball. The board then shows the height band learnt from 25 past competitions.</p>
+    <p class="hint">Player's eyes: tap between the eyes of each player going for the ball. The board then shows the height band learnt from 28 past competitions.</p>
     <p class="hint">Sight line: tap between the player's eyes, then tap anywhere along where they are looking. Do one line per player who is watching the ball.</p>
     <div class="row">
       <button id="undo">Undo last</button>
@@ -102,9 +102,10 @@ document.getElementById('pastBtn').onclick = function () { pastOn = !pastOn; thi
 // Coordinates are stored as fractions of image width/height so rounds with different image sizes can be compared.
 let marks = { lines: [], judged: null, mine: null, eyes: [] };
 // Eye positions marked on the 25 published game images (between-the-eyes point, 4416 x 3336 scale).
-// Tested leave-one-out: the Judges' Position sat 923 px (sd 203) above the highest eye; X stayed near 2238 (sd 204).
+// Over 28 rounds the Judges' Y was 0.544 x the highest eye's Y (sd 0.094). A ratio, not a fixed gap, because
+// judges lift less when the players already sit high in the frame. X stayed near 2245 (sd 211).
 const EYES_TRAINED = {"1":[[1325,2210],[2185,2010]],"2":[[1987,2318],[2826,2420]],"3":[[2340,2274],[3400,2473]],"4":[[1546,2164],[2451,2473]],"5":[[1678,2120],[2076,2186]],"6":[[1788,2142],[2340,2031]],"7":[[1744,2031],[2363,2473]],"8":[[1413,2296],[2076,2098]],"10":[[1788,2362],[2782,2451]],"12":[[1811,2120],[2407,2296]],"14":[[1744,2318],[2363,2274]],"15":[[1899,2208],[2451,2009]],"16":[[2641,2076],[3157,2098]],"17":[[1921,2076],[2495,2517]],"18":[[1568,1965],[2230,1877]],"19":[[1921,1943],[2429,1766]],"20":[[1678,2009],[2274,2318]],"21":[[2009,2031],[2517,2164]],"22":[[2230,1987],[2716,1965]],"23":[[2009,2252],[2716,1965]],"24":[[2009,2120],[2672,2186]],"25":[[1612,1766],[2243,1899],[2804,2031]],"26":[[1921,2009],[2495,2009]],"27":[[2120,1766],[2650,1766]],"28":[[2120,2100],[2790,2100]]};
-const MODEL = { above: 923, aboveSd: 203, x: 2238, xSd: 204 };
+const MODEL = { ratio: 0.544, ratioSd: 0.094, x: 2245, xSd: 211 };
 const STORE = 'stb_rounds_v1';
 let rounds = JSON.parse(localStorage.getItem(STORE) || '[]');
 
@@ -266,8 +267,8 @@ function draw() {
     const topY = Math.min(...marks.eyes.map(e => e.y)) * 3336;
     const band = (y0, y1, x0, x1, col) => { ctx.fillStyle = col; ctx.fillRect(x0 / 4416 * cv.width, y0 / 3336 * cv.height, (x1 - x0) / 4416 * cv.width, (y1 - y0) / 3336 * cv.height); };
     // One standard deviation each way: about two in three past Judges' Positions fell inside this box.
-    band(topY - MODEL.above - MODEL.aboveSd, topY - MODEL.above + MODEL.aboveSd, MODEL.x - MODEL.xSd, MODEL.x + MODEL.xSd, 'rgba(61,220,132,.18)');
-    dot({ x: MODEL.x / 4416, y: (topY - MODEL.above) / 3336 }, '#3ddc84', 6);
+    band(topY * (MODEL.ratio - MODEL.ratioSd), topY * (MODEL.ratio + MODEL.ratioSd), MODEL.x - MODEL.xSd, MODEL.x + MODEL.xSd, 'rgba(61,220,132,.18)');
+    dot({ x: MODEL.x / 4416, y: topY * MODEL.ratio / 3336 }, '#3ddc84', 6);
   }
   if (marks.judged) dot(marks.judged, '#ff5a5a');
   if (marks.mine) dot(marks.mine, '#4da3ff');
@@ -296,7 +297,7 @@ function renderSide(c, bz) {
 function eyeText() {
   if (!marks.eyes.length) return '';
   const topY = Math.round(Math.min(...marks.eyes.map(e => e.y)) * 3336);
-  return `Trained guess from eyes: <b>X ${MODEL.x}, Y ${topY - MODEL.above}</b>. The green box is where about two in three past Judges' Positions fell. In testing, this guess missed by 236 px (median). Winners were within 6 px.<br>`;
+  return `Trained guess from eyes: <b>X ${MODEL.x}, Y ${Math.round(topY * MODEL.ratio)}</b>. The green box is where about two in three past Judges' Positions fell. In testing, this guess missed by 170 to 250 px (median). Winners were within 6 px.<br>`;
 }
 
 function thumb() {

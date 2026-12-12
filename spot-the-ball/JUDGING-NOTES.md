@@ -82,3 +82,20 @@ The images themselves are not stored in this repo. They belong to Dream Drive. O
 - **Its rule on my eye marks:** I let it pick the better player every time, which flatters it. It still missed by 197 px median across 25 rounds. My eye model missed by 226. The past average missed by 277.
 - **Where we agree:** height above the players' eyes is the only signal. Sight lines crossing in the sky mislead. Hands and arms mean nothing. In Competition 10, each judge was 94 to 220 px from the final average.
 - **Conclusion:** any method misses by about 200 px, and the winners land within 6 px. Neither study closes that gap.
+
+## Full image study (28 competitions)
+
+For every game image I measured each player's eye point, the head size of the higher player, and how far back each head is tilted (graded 0 = looking level to 3 = head fully back). Then I tested each idea on rounds it hadn't seen. Caveat: the judges' cross is printed on comps 1–17, so the tilt grades there weren't blind.
+
+**What holds**
+- **The judges' height follows the highest player's eyes.** The judges' Y averaged 0.544 times the highest eye's Y (spread ±0.094). A fixed gap of 942 px tests about the same. The ratio is safer when players sit unusually high in the frame, because judges lift less when there is less sky.
+- **The judges mostly stay between the players.** 20 of 28 spots sit between the two players left to right.
+- **Recent rounds are tighter.** Comps 18–28 put X between 2031 and 2369, average 2169 (spread ±101). Comps 1–17 ranged 1897–2809.
+
+**What fails when tested**
+- **Head-height multiples (the PDF's 3.9H rule).** Lift measured in head-heights varied more (1.2H to 5.5H) than lift measured in pixels.
+- **Going above the steepest-tilted or highest player.** It's worse than the past-average X. The judges were within 120 px of a player's eyes in only 13 of 28 rounds.
+- **Tilt and sight lines.** Head tilt barely relates to height (r = 0.29). It's not enough to beat the simple rule.
+- **Winners' picks.** They tell you nothing beyond the judges' spot. They sit 0–6 px from it.
+
+**Best tested method:** X = average of past judges' X, Y = 0.544 × highest eye's Y. It missed by 172 px (median) on comps 18–28 when predicted using only earlier rounds. Winners were within 6 px.
