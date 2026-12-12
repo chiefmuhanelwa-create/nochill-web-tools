@@ -99,3 +99,20 @@ For every game image I measured each player's eye point, the head size of the hi
 - **Winners' picks.** They tell you nothing beyond the judges' spot. They sit 0–6 px from it.
 
 **Best tested method:** X = average of past judges' X, Y = 0.544 × highest eye's Y. It missed by 172 px (median) on comps 18–28 when predicted using only earlier rounds. Winners were within 6 px.
+
+## Untested ideas, now tested
+
+Scripts are in `study/`. They need `pip install mediapipe opencv-python-headless numpy pillow`, the MediaPipe `face_landmarker.task` model, and the game images in `$STB_DATA/dd/hi/cNN`. Dream Drive's images aren't stored here.
+
+| Idea | Result |
+|---|---|
+| **Automatic head direction (MediaPipe face model)** | **Works for left–right.** The way the players' faces lean matches how far the judges move off the players' midpoint: r = 0.88 overall, 0.86–0.96 in every era. Predicting comps 18–28 from earlier rounds, the left–right miss fell from 117 px to 68 px. Total miss fell from 172 px to 122 px. |
+| Automatic head pitch for height | Fails. r = −0.05. |
+| Sight lines crossing point | Fails badly. 288–692 px median miss. Rays from upward faces run nearly parallel. |
+| Edit marks (noise and recompression error) on the six full-size images (23–28) | Fails. The strongest anomaly landed 266 to 2421 px from the judges. Nothing visible around the judges' spot. |
+| Even ticket spread around the best prediction | Comp 28 (15 tickets): 38 px vs your 84 px. Comp 27 (6): 98 px vs your 43 px. Comp 26 (2): 121 px vs your 199 px. It never gets near the winners' 0–2 px. |
+| Deep-learning model trained on real ball photos | Not testable here. No labelled football photo set, no GPU. It would also learn where real balls are, and the judges don't pick the real ball. |
+
+**Best method now:** X = players' midpoint + 51 + 1143 × average face lean. Y = 0.544 × highest eye's Y.
+
+**Competition 29 with it:** the face lean is −0.13 (green bib) and −0.74 (orange). That gives X 1812, Y 799. Caution: the lean of −0.43 is past anything in rounds 12–28 (−0.39 to +0.30), and it was read from a phone screenshot, not the full image. The nearest case is Competition 28, where the judges went directly above the left player. On Competition 29, that would be X 2073.
