@@ -31,6 +31,10 @@
   .legend span { display:inline-block; width:10px; height:10px; border-radius:50%; margin-right:5px; vertical-align:middle; }
   #mag { position:fixed; width:180px; height:180px; border:2px solid var(--gold); border-radius:50%; pointer-events:none; display:none; overflow:hidden; z-index:5; }
   #mag canvas { cursor:none; }
+  .card { background:#191c22; border:1px solid var(--line); border-radius:8px; padding:10px; margin:8px 0; }
+  .badge { display:inline-block; background:#2a2e37; border:1px solid #3a3f4a; border-radius:12px; padding:2px 8px; font-size:12px; margin:2px 4px 2px 0; }
+  table.tk { width:100%; border-collapse:collapse; font-size:13px; } table.tk td, table.tk th { padding:3px 6px; border-bottom:1px solid var(--line); text-align:right; }
+  blockquote { margin:4px 0 6px; padding-left:8px; border-left:2px solid #3a3f4a; color:var(--muted); font-size:12px; }
 </style>
 </head>
 <body>
@@ -39,6 +43,8 @@
   <input type="file" id="file" accept="image/*">
   <button id="zoomBtn">Magnifier: off</button>
   <button id="pastBtn">Past winning spots: off</button>
+  <button id="gridBtn">Grid: off</button>
+  <span id="engStatus" class="hint">Engine: checking…</span>
   <span class="hint">Tip: you can also paste an image (Ctrl/Cmd+V).</span>
 </header>
 <main>
@@ -46,7 +52,7 @@
   <aside>
     <h2>1. Find the ball</h2>
     <ol class="hint steps">
-      <li>Load the whole game image (not cropped). Use the full-size image if you have it.</li>
+      <li>Load the whole game image (not cropped). Use the full-size image if you have it. With the engine on, players are found for you and the steps below are optional overrides.</li>
       <li>With <b>Player's eyes</b> on, tap between the eyes of each player going for the ball. Use the magnifier to tap precisely.</li>
       <li>Press <b>Read face direction</b>. The orange dot is the best-tested pick and the orange rings are the sweet spot. The first press needs internet.</li>
     </ol>
@@ -88,6 +94,14 @@
     </div>
     <div id="result" class="stat"></div>
 
+    <h2>AI reasoning &amp; judge panel</h2>
+    <div class="row">
+      <button id="heatBtn" class="on">Heatmap: on</button>
+      <button id="forBtn">Forensic layer: off</button>
+      <label class="hint">Tickets <select id="nTk"><option>1</option><option>3</option><option selected>5</option><option>10</option><option>16</option></select></label>
+    </div>
+    <div id="engine" class="stat"></div>
+
     <h2>3. Save as a past round</h2>
     <p class="hint">Once a result is out, load that image, draw the sight lines, mark the judges' ball and your own entry, then save. Each saved round teaches the board how the judges lean.</p>
     <div class="row">
@@ -111,7 +125,7 @@ const magEl = document.getElementById('mag'), magcv = document.getElementById('m
 let img = null, mode = 'eye', pending = null, magOn = false, pastOn = false;
 // Judges' Position for every competition with a published result page (dreamdrive.co.za/pages/comp-NN-result).
 // Pixel coordinates on the 4416 x 3336 game image, Y measured from the top.
-const PAST = [[1,2809,1472],[2,1965,1002],[3,1897,1416],[4,2210,1469],[5,2329,1034],[6,2534,1116],[7,2026,915],[8,2180,1402],[9,2022,1026],[10,2605,1132],[11,2317,1324],[12,2280,1216],[13,2572,913],[14,2275,1128],[15,2331,861],[16,2493,1009],[17,2143,975],[18,2150,903],[19,2178,650],[20,2031,1315],[21,2296,1063],[22,2241,1196],[23,2062,1412],[24,2095,1203],[25,2369,1011],[26,2177,1208],[27,2152,867],[28,2112,1288]];
+let PAST = [[1,2809,1472],[2,1965,1002],[3,1897,1416],[4,2210,1469],[5,2329,1034],[6,2534,1116],[7,2026,915],[8,2180,1402],[9,2022,1026],[10,2605,1132],[11,2317,1324],[12,2280,1216],[13,2572,913],[14,2275,1128],[15,2331,861],[16,2493,1009],[17,2143,975],[18,2150,903],[19,2178,650],[20,2031,1315],[21,2296,1063],[22,2241,1196],[23,2062,1412],[24,2095,1203],[25,2369,1011],[26,2177,1208],[27,2152,867],[28,2112,1288]];
 document.getElementById('pastBtn').onclick = function () { pastOn = !pastOn; this.textContent = 'Past winning spots: ' + (pastOn ? 'on' : 'off'); this.classList.toggle('on', pastOn); draw(); };
 // Coordinates are stored as fractions of image width/height so rounds with different image sizes can be compared.
 let marks = { lines: [], judged: null, mine: null, eyes: [] };
@@ -181,6 +195,94 @@ document.getElementById('faceBtn').onclick = async function () {
   } catch (err) { console.error(err); marks.faces = 'error'; }
   this.disabled = false; this.textContent = 'Read face direction'; draw();
 };
+// The engine runs on a local server (spot-the-ball-engine/server.py). Without it the board stays in browser mode.
+const API = new URLSearchParams(location.search).get('api') || '';
+let engineOn = false, engineId = null, engRes = null, heatImg = null, forImg = null, engBusy = false, engTimer = null, imgSrc = null;
+let showHeat = true, showFor = false, showGrid = false, DB = null;
+fetch('rounds_db.json').then(r => r.ok ? r.json() : null).then(d => {
+  if (!d) return;
+  DB = d; PAST = d.rounds.map(r => [r.comp, r.judge[0], r.judge[1]]); renderEngine(); draw();
+}).catch(() => {});
+fetch(API + '/api/health').then(r => r.ok ? r.json() : null).then(h => {
+  engineOn = !!(h && h.ok); renderEngine();
+  if (engineOn && img) engineUpload();
+}).catch(() => renderEngine());
+async function engineUpload() {
+  const blob = await (await fetch(imgSrc)).blob();
+  const fd = new FormData(); fd.append('image', blob, 'image');
+  const r = await fetch(API + '/api/upload', { method: 'POST', body: fd });
+  if (!r.ok) return;
+  engineId = (await r.json()).id;
+  engineRun(false);
+}
+// Tapped eyes override detection: every tap re-runs the engine on those heads.
+async function engineRun(useTaps) {
+  if (!engineOn || !engineId) return;
+  engBusy = true; renderEngine();
+  const fd = new FormData();
+  fd.append('id', engineId);
+  fd.append('heads', useTaps && marks.eyes.length ? JSON.stringify(marks.eyes.map(e => [e.x * 4416, e.y * 3336])) : '');
+  fd.append('tickets', document.getElementById('nTk').value);
+  try {
+    const r = await fetch(API + '/api/predict', { method: 'POST', body: fd });
+    engRes = r.ok ? await r.json() : null;
+  } catch (e) { engRes = null; }
+  engBusy = false;
+  if (engRes) {
+    if (!useTaps) {
+      marks.eyes = engRes.players.map(p => ({ x: p.head[0] / 4416, y: p.head[1] / 3336 }));
+      marks.faces = engRes.players.map(p => p.gaze ? { dx: p.gaze[0], dy: p.gaze[1] } : null);
+    } else {
+      marks.faces = engRes.players.map(p => p.gaze ? { dx: p.gaze[0], dy: p.gaze[1] } : null);
+    }
+    heatImg = new Image(); heatImg.onload = draw; heatImg.src = engRes.heat_png;
+    forImg = new Image(); forImg.onload = draw; forImg.src = engRes.forensic_png;
+  }
+  draw();
+}
+function engineSoon() { if (!engineOn) return; clearTimeout(engTimer); engTimer = setTimeout(() => engineRun(marks.eyes.length > 0), 300); }
+const toggle = (id, label, get, set) => document.getElementById(id).onclick = function () { set(!get()); this.textContent = label + ': ' + (get() ? 'on' : 'off'); this.classList.toggle('on', get()); draw(); };
+toggle('heatBtn', 'Heatmap', () => showHeat, v => showHeat = v);
+toggle('forBtn', 'Forensic layer', () => showFor, v => showFor = v);
+toggle('gridBtn', 'Grid', () => showGrid, v => showGrid = v);
+document.getElementById('nTk').onchange = () => { renderEngine(); draw(); };
+function tickets() { return engRes ? engRes.tickets[document.getElementById('nTk').value] : []; }
+function ticketText() { return tickets().map((t, i) => `${i + 1},${t.x},${t.y},${t.from_centre_px}`).join('\n'); }
+function copyTickets() { navigator.clipboard && navigator.clipboard.writeText('ticket,x,y,px_from_centre\n' + ticketText()); }
+function csvTickets() {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob(['ticket,x,y,px_from_centre\n' + ticketText()], { type: 'text/csv' }));
+  a.download = 'spot-the-ball-tickets.csv'; a.click();
+}
+function renderEngine() {
+  const st = document.getElementById('engStatus'), el = document.getElementById('engine');
+  st.textContent = engineOn ? `Engine: on (${DB ? DB.rounds.length : 28} past rounds)` : 'Engine: off (browser mode)';
+  const b = DB && DB.badge;
+  const n = document.getElementById('nTk').value;
+  let h = b ? `<span class="badge">Leave-one-out on ${b.rounds} rounds: median miss ${b.median_px} px</span><span class="badge">best round ${b.best_px} px</span><span class="badge">best of ${n} tickets: median ${b.best_of[n]} px</span><span class="badge">winners: within 6 px</span><br>` : '';
+  if (!engineOn) {
+    el.innerHTML = h + `<span class="hint">Start the engine for automatic players, the heatmap, the 90% ellipse and spread tickets: in <b>spot-the-ball-engine</b> run <b>uvicorn server:app</b> and open localhost:8000. Browser mode still reads faces.</span>`;
+    return;
+  }
+  if (engBusy) { el.innerHTML = h + '<span class="hint">Engine working…</span>'; return; }
+  if (!engRes) { el.innerHTML = h + '<span class="hint">Load an image.</span>'; return; }
+  const r = engRes, a = r.archetype;
+  h += `<div class="card"><b>${a.label}</b>` + (a.advantage_margin_px ? ` — the player whose head is ${a.advantage_margin_px} px higher is treated as first to the ball.` : '') + '<br>';
+  h += `Players: ${r.players.length} (${r.players.map(p => p.src).join(', ')}). Tap eyes to override.<br>`;
+  if (r.ball_radius_px) h += `Ball at this depth: about <b>${Math.round(2 * r.ball_radius_px)} px</b> across (size-5 ball scaled by the players' bodies).<br>`;
+  h += `90% zone: ${Math.round(2 * r.ellipse.a)} × ${Math.round(2 * r.ellipse.b)} px, tilted ${Math.round(r.ellipse.angle_deg)}°.</div>`;
+  h += `<b>Tickets (${n})</b> <button onclick="copyTickets()">Copy</button> <button onclick="csvTickets()">CSV</button>`;
+  h += `<table class="tk"><tr><th>#</th><th>X</th><th>Y</th><th>px from centre</th></tr>` + tickets().map((t, i) => `<tr><td>${i + 1}</td><td>${t.x}</td><td>${t.y}</td><td>${t.from_centre_px}</td></tr>`).join('') + '</table>';
+  h += `<div class="card"><b>Most similar past rounds</b>`;
+  for (const nb of r.neighbours) {
+    h += `<div>Comp ${nb.comp}` + (nb.judge ? ` — judges at X ${nb.judge[0]}, Y ${nb.judge[1]}` : '') + (nb.offset_rule ? ` · rule: ${nb.offset_rule.replace(/_/g, ' ')}` : '') + '</div>';
+    for (const q of (nb.quotes || [])) h += `<blockquote>Judge ${q.judge}: “${q.text}”</blockquote>`;
+  }
+  h += `<span class="hint">Lines are word for word from the judging videos' auto-captions.</span></div>`;
+  const w = r.weights;
+  h += `<span class="hint">Weights learned by leave-one-out: past spots ${w.prior}, gaze ${w.gaze}, height band ${w.height_band}, forensic ${w.forensic}, similar-round calibrator ${w.calibrator}. A weight of 0 means it didn't help in testing.</span>`;
+  el.innerHTML = h;
+}
 const STORE = 'stb_rounds_v1';
 let rounds = JSON.parse(localStorage.getItem(STORE) || '[]');
 
@@ -191,8 +293,8 @@ document.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => {
 
 function loadImage(src) {
   const im = new Image();
-  im.onload = () => { img = im; marks = { lines: [], judged: null, mine: null, eyes: [] }; pending = null; fit(); draw(); };
-  im.src = src;
+  im.onload = () => { img = im; marks = { lines: [], judged: null, mine: null, eyes: [] }; pending = null; engRes = null; engineId = null; fit(); draw(); if (engineOn) engineUpload(); };
+  imgSrc = src; im.src = src;
 }
 document.getElementById('file').onchange = e => {
   const f = e.target.files[0]; if (!f) return;
@@ -228,7 +330,7 @@ cv.addEventListener('pointerdown', e => {
       if (Math.hypot(p.x - pending.x, p.y - pending.y) > 0.005) marks.lines.push({ a: pending, b: p, w });
       pending = null;
     }
-  } else if (mode === 'eye') { marks.eyes.push(p); marks.faces = null; }
+  } else if (mode === 'eye') { marks.eyes.push(p); marks.faces = null; engineSoon(); }
   else if (mode === 'judged') marks.judged = p;
   else if (mode === 'mine') marks.mine = p;
   draw();
@@ -255,11 +357,11 @@ document.getElementById('undo').onclick = () => {
   if (pending) pending = null;
   else if (mode === 'judged') marks.judged = null;
   else if (mode === 'mine') marks.mine = null;
-  else if (mode === 'eye') { marks.eyes.pop(); marks.faces = null; }
+  else if (mode === 'eye') { marks.eyes.pop(); marks.faces = null; engineSoon(); }
   else marks.lines.pop();
   draw();
 };
-document.getElementById('clear').onclick = () => { marks = { lines: [], judged: null, mine: null, eyes: [] }; pending = null; draw(); };
+document.getElementById('clear').onclick = () => { marks = { lines: [], judged: null, mine: null, eyes: [] }; pending = null; engineSoon(); draw(); };
 
 // Weighted least squares: the point with the smallest weighted squared perpendicular distance to every sight line.
 // Works in pixel-aspect space so a tall or wide image doesn't distort the geometry.
@@ -309,6 +411,15 @@ function draw() {
     renderSide(null); return;
   }
   ctx.drawImage(img, 0, 0, cv.width, cv.height);
+  // Engine maps are 138 x 104 cells of 32 native px, so they span 4416 x 3328 of the 4416 x 3336 grid.
+  const kx = cv.width / 4416, ky = cv.height / 3336;
+  if (engRes && showHeat && heatImg && heatImg.complete) { ctx.globalAlpha = 0.6; ctx.drawImage(heatImg, 0, 0, cv.width, 3328 * ky); ctx.globalAlpha = 1; }
+  if (engRes && showFor && forImg && forImg.complete) { ctx.globalAlpha = 0.6; ctx.drawImage(forImg, 0, 0, cv.width, 3328 * ky); ctx.globalAlpha = 1; }
+  if (showGrid) {
+    ctx.lineWidth = 1; ctx.font = '10px system-ui';
+    for (let x = 0; x <= 4416; x += 250) { ctx.strokeStyle = x % 1000 ? 'rgba(255,255,255,.15)' : 'rgba(255,255,255,.4)'; ctx.beginPath(); ctx.moveTo(x * kx, 0); ctx.lineTo(x * kx, cv.height); ctx.stroke(); if (x % 500 === 0) { ctx.fillStyle = '#fff'; ctx.fillText(x, x * kx + 2, 10); } }
+    for (let y = 0; y <= 3336; y += 250) { ctx.strokeStyle = y % 1000 ? 'rgba(255,255,255,.15)' : 'rgba(255,255,255,.4)'; ctx.beginPath(); ctx.moveTo(0, y * ky); ctx.lineTo(cv.width, y * ky); ctx.stroke(); if (y % 500 === 0) { ctx.fillStyle = '#fff'; ctx.fillText(y, 2, y * ky - 2); } }
+  }
   const colors = { 1: 'rgba(255,255,255,.55)', 2: 'rgba(255,220,120,.85)', 3: 'rgba(255,170,0,1)' };
   for (const L of marks.lines) {
     const a = px(L.a), b = px(L.b), dx = b.x - a.x, dy = b.y - a.y, n = Math.hypot(dx, dy);
@@ -351,7 +462,13 @@ function draw() {
       ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(a.x + f.dx / n * 60, a.y + f.dy / n * 60); ctx.stroke();
     });
     const fg = faceGuess();
-    if (fg && !fg.none) {
+    if (engRes) {
+      const e = engRes.ellipse;
+      ctx.save(); ctx.scale(kx, ky); ctx.beginPath(); ctx.ellipse(e.cx, e.cy, e.a, e.b, e.angle_deg * Math.PI / 180, 0, Math.PI * 2);
+      ctx.restore(); ctx.setLineDash([6, 6]); ctx.strokeStyle = 'rgba(255,159,28,.9)'; ctx.lineWidth = 2; ctx.stroke(); ctx.setLineDash([]);
+      tickets().forEach((t, i) => { dot({ x: t.x / 4416, y: t.y / 3336 }, '#ffffff', 4); ctx.fillStyle = '#fff'; ctx.font = '11px system-ui'; ctx.fillText(i + 1, t.x * kx + 6, t.y * ky - 6); });
+      dot({ x: engRes.pred[0] / 4416, y: engRes.pred[1] / 3336 }, '#ff9f1c', 8);
+    } else if (fg && !fg.none) {
       const q = px({ x: fg.X / 4416, y: fg.Y / 3336 }), k = cv.width / 4416;
       ctx.strokeStyle = 'rgba(255,159,28,.9)'; ctx.lineWidth = 2;
       ctx.beginPath(); ctx.arc(q.x, q.y, ZONE.half * k, 0, Math.PI * 2); ctx.stroke();
@@ -381,9 +498,11 @@ function renderSide(c, bz) {
     el.innerHTML = h;
   }
   renderHistory();
+  renderEngine();
 }
 
 function pickLine() {
+  if (engRes) return `<div class="pick">Best pick: <b>X ${Math.round(engRes.pred[0])}, Y ${Math.round(engRes.pred[1])}</b> <span class="hint">(engine)</span></div>`;
   const fg = faceGuess();
   if (fg && !fg.none) return `<div class="pick">Best pick: <b>X ${fg.X}, Y ${fg.Y}</b></div>`;
   if (marks.eyes.length) return `<div class="pick">Pick so far: X ${MODEL.x}, Y ${Math.round(Math.min(...marks.eyes.map(e => e.y)) * 3336 * MODEL.ratio)}. Press Read face direction to refine it.</div>`;
@@ -400,7 +519,7 @@ function faceText() {
   const fg = faceGuess();
   if (!fg) return '';
   if (fg.none) return `<span style="color:var(--red)">No faces found. Tap nearer the middle of each face, or use the full-size image.</span><br>`;
-  let h = `Face-direction guess: <b>X ${fg.X}, Y ${fg.Y}</b> (orange). Average face lean ${fg.lean.toFixed(2)}. In testing it missed by about 150 px (median), 50 px left–right. Winners were within 6 px.<br>Sweet spot: the solid orange ring held half of past Judges' Positions, the dashed ring 80%. Five real judges sit about 190 px from their own average, so the ring is as tight as the data allows.<br>`;
+  let h = `Face-direction guess: <b>X ${fg.X}, Y ${fg.Y}</b> (orange). Average face lean ${fg.lean.toFixed(2)}. In testing it missed by about 150 px (median), 50 px left–right. Winners were within 6 px.<br>` + (engRes ? '' : `Sweet spot: the solid orange ring held half of past Judges' Positions, the dashed ring 80%. Five real judges sit about 190 px from their own average, so the ring is as tight as the data allows.<br>`);
   if (fg.found < marks.eyes.length) h += `<span style="color:var(--red)">Only ${fg.found} of ${marks.eyes.length} faces read. The guess uses those only.</span><br>`;
   if (fg.lean < FACE.leanMin || fg.lean > FACE.leanMax) h += `<span style="color:var(--red)">This lean is outside anything in the tested rounds (${FACE.leanMin.toFixed(2)} to +${FACE.leanMax.toFixed(2)}). The left–right shift is a stretch.</span><br>`;
   if (img.naturalWidth < 2000) h += `<span class="hint">This image is ${img.naturalWidth} px wide. Faces were read from a small copy. Use the full-size image if you can.</span><br>`;

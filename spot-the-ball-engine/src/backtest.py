@@ -9,7 +9,7 @@ from .config import ROOT, REPORTS, W, H, WIN_RADIUS
 from .model import Engine
 from .train import load_rows
 
-TICKETS = (1, 5, 10, 16)
+TICKETS = (1, 3, 5, 10, 16)
 
 
 def overlay(row, out, path):
@@ -57,6 +57,7 @@ def main(plots=True):
         results.append(res)
         if plots:
             overlay(r, out, os.path.join(REPORTS, 'backtest_plots', f'comp_{r["comp"]}_comparison.png'))
+        res['calibrator_strength'] = eng.lam
         print(f"comp {r['comp']:>2}: AI ({res['pred_x']}, {res['pred_y']})  judges {r['judge']}  miss {res['err_judge_px']:6.1f} px  "
               f"best of 16 tickets {res['best_of_16_tickets_px']:6.1f} px", flush=True)
     with open(os.path.join(REPORTS, 'backtest_results.csv'), 'w', newline='') as f:
@@ -71,6 +72,7 @@ def summary(results):
     print('\n=== Leave-one-out summary, %d rounds ===' % len(e))
     print(f"AI pick vs judges:   median {st.median(e):.0f} px, mean {st.mean(e):.0f} px, closest {min(e):.0f} px")
     print(f"  left-right median {st.median(r['err_x_px'] for r in results):.0f} px, up-down median {st.median(r['err_y_px'] for r in results):.0f} px")
+    print(f"Best: comp {min(results, key=lambda r: r['err_judge_px'])['comp']}")
     print(f"Plain baseline:      median {st.median(r['baseline_err_px'] for r in results):.0f} px")
     for k in TICKETS:
         d = [r[f'best_of_{k}_tickets_px'] for r in results]

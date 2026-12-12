@@ -12,8 +12,15 @@ python -m src.ingest_and_mine build      # data/master_dataset.json + .csv
 python -m src.vision_features            # players, gaze, maps per image (cached in data/features/)
 python -m src.backtest                   # reports/backtest_results.csv + reports/backtest_plots/
 python -m src.train                      # models/engine.pkl for the app
-streamlit run app.py
+python scripts/build_judge_brain.py     # spot-the-ball/rounds_db.json, loaded by the board on start
+uvicorn server:app --port 8000          # the board + engine: open http://localhost:8000
+streamlit run app.py                    # optional analyst app
 ```
+
+The board (`../spot-the-ball/index.html`) works on its own in browser mode. When it finds the server it switches
+the engine on: automatic players, heatmap, forensic layer, 90% ellipse, spread tickets (1/3/5/10/16) with copy and
+CSV, and the reasoning panel with the most similar past rounds and the judges' own lines. Tapping eyes overrides
+detection and re-runs the engine on those heads. The board can also point at a server elsewhere with `?api=<url>`.
 
 Fix a coordinate: `python -m src.ingest_and_mine edit 9 --judge 2022 1026 --winner 2021 1025` (or the form in tab 3).
 Synthetic rows from your own football photos: put them in `data/pretrain_raw/`, run
@@ -40,14 +47,25 @@ All coordinates use Dream Drive's 4416 × 3336 grid (the result pages' `SRC_W`/`
   cannot train a deep network from scratch. Branch A is therefore a fusion of measured maps, not a CNN.
 - The player finder found every hand-marked player in 26 of 28 past images. If it misses one, type head positions in the app.
 
+## Leak found and closed
+
+The result-page images for comps 1–22 carry Dream Drive's green judges' cross. An early run of the forensic layer
+"found" the answer by finding that cross (median 179 px, fake). `remove_reveal_marks` now paints the cross and its
+outline out of every past image before analysis and restores the grain, so the forensic layer reads the cleaned
+1–22 the same as the never-marked 23–28. All numbers below are after the fix.
+
 ## Backtest (leave-one-out, 28 rounds)
 
 | | Median distance to the Judges' Position |
 |---|---|
-| AI pick | 253 px (left–right 94, up–down 168) |
-| Plain baseline (past average X, height ratio) | 251 px |
-| Best of 5 tickets | 123 px |
-| Best of 10 tickets | 94 px |
-| Best of 16 tickets | 86 px |
+| AI pick | 221 px (left–right 103, up–down 141; mean 262, best 50) |
+| Plain baseline (past average X, height ratio) | 255 px |
+| Best of 3 tickets | 140 px |
+| Best of 5 tickets | 118 px |
+| Best of 10 tickets | 88 px |
+| Best of 16 tickets | 66 px |
+
+The forensic layer and the similar-round calibrator are wired in, with weights chosen by inner leave-one-out.
+Both came out at 0 in every fold: on these 28 rounds neither helped, so neither moves the pick.
 
 Rounds with a ticket within 6 px (a winning distance): 0 of 28 at every ticket count.

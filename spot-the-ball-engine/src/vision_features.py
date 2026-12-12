@@ -79,6 +79,40 @@ def _face_scan(img, players):
     return out
 
 
+def remove_reveal_marks(img):
+    """Result-page images carry the judges' green cross. Any model that can see it is reading the answer,
+    so the cross and its dark outline are painted out before a past image is analysed."""
+    hsv = cv2.cvtColor(img, cv2.COLOR_BGR2HSV)
+    green = cv2.inRange(hsv, (45, 150, 150), (75, 255, 255))
+    if green.sum() == 0:
+        return img, 0
+    n, lab, stats, _ = cv2.connectedComponentsWithStats(green)
+    mask = np.zeros_like(green)
+    for i in range(1, n):
+        x, y, w, h, area = stats[i]
+        # The cross: a compact, thin, saturated-green shape. Grass and kit are big or irregular blobs.
+        if 20 <= area and max(w, h) < img.shape[1] * 0.12 and area < 0.45 * w * h:
+            mask[lab == i] = 255
+        else:
+            continue
+        # The dark outline is about as wide as the green arm itself; take everything within that band.
+        arm = max(2.0, area / (w + h))
+        dist = cv2.distanceTransform(255 - (lab == i).astype(np.uint8) * 255, cv2.DIST_L2, 3)
+        mask[dist <= arm * 1.4 + 2] = 255
+    if mask.sum() == 0:
+        return img, 0
+    out = cv2.inpaint(img, mask, 7, cv2.INPAINT_TELEA).astype(np.float32)
+    # Inpainting is smooth, and smoothness is what the forensic layer hunts for. Give the patch the grain of
+    # the pixels around it so the paint-over can't become a fresh clue to the answer.
+    ring = cv2.dilate(mask, np.ones((15, 15), np.uint8)) & ~mask
+    hp = img.astype(np.float32) - cv2.GaussianBlur(img, (0, 0), 1).astype(np.float32)
+    sd = hp[ring > 0].std(0) if (ring > 0).any() else np.zeros(3)
+    rng = np.random.default_rng(0)
+    noise = cv2.GaussianBlur(rng.normal(0, 1, out.shape).astype(np.float32), (0, 0), 0.6) * sd * 1.6
+    out[mask > 0] += noise[mask > 0]
+    return np.clip(out, 0, 255).astype(np.uint8), int((mask > 0).sum())
+
+
 def detect_players(img):
     pose, face = _models()
     h, w = img.shape[:2]
@@ -191,6 +225,24 @@ def residual_map(img):
     return (e - e.min()) / (np.ptp(e) or 1)
 
 
+def _unit(m):
+    return (m - m.min()) / (np.ptp(m) or 1)
+
+
+def forensic_map(img):
+    """Three retouch signals on one grid: high-pass energy, error level analysis and local noise variance.
+    An erased ball leaves a patch that is smoother (low energy, low noise) and recompresses differently (ELA)."""
+    small = cv2.resize(img, (W // 4, H // 4), interpolation=cv2.INTER_AREA)
+    g = cv2.cvtColor(small, cv2.COLOR_BGR2GRAY).astype(np.float32)
+    ok, enc = cv2.imencode('.jpg', small, [cv2.IMWRITE_JPEG_QUALITY, 90])
+    ela = np.abs(small.astype(np.float32) - cv2.imdecode(enc, cv2.IMREAD_COLOR).astype(np.float32)).mean(2)
+    fine = g - cv2.GaussianBlur(g, (0, 0), 1)
+    noise = cv2.GaussianBlur(fine * fine, (0, 0), 4)
+    pool = lambda m: cv2.resize(cv2.GaussianBlur(m, (0, 0), 3), (GW, GH), interpolation=cv2.INTER_AREA)
+    smooth = 1 - _unit(np.log1p(pool(noise)))
+    return _unit(0.4 * smooth + 0.3 * _unit(pool(ela)) + 0.3 * (1 - residual_map(img)))
+
+
 def extract(img):
     players = detect_players(img)
     for p in players:
@@ -204,7 +256,7 @@ def extract(img):
     bp = [p['body_px'] for p in players]
     # A size-5 ball is 22 cm across; scale it by the players' body size in the photo.
     out['ball_radius_px'] = round(float(np.median(bp)) * BALL_M / PERSON_M / 2, 1) if bp else None
-    maps = {'gaze': gaze_map(players), 'residual': residual_map(img)}
+    maps = {'gaze': gaze_map(players), 'residual': forensic_map(img)}
     return out, maps
 
 
@@ -214,7 +266,8 @@ def features_for(comp, image_path, refresh=False):
     if not refresh and os.path.exists(j) and os.path.exists(z):
         d = np.load(z)
         return json.load(open(j)), {k: d[k] for k in d.files}
-    out, maps = extract(load(image_path))
+    img, _ = remove_reveal_marks(load(image_path))
+    out, maps = extract(img)
     json.dump(out, open(j, 'w'))
     np.savez_compressed(z, **maps)
     return out, maps

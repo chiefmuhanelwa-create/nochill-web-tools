@@ -1,0 +1,865 @@
+{
+ "source": "Dream Drive result pages and judging videos (auto-captions; judges shown as letters)",
+ "grid": [
+  4416,
+  3336
+ ],
+ "badge": {
+  "rounds": 28,
+  "median_px": 221,
+  "mean_px": 262,
+  "best_px": 50,
+  "best_of": {
+   "1": 221,
+   "3": 140,
+   "5": 118,
+   "10": 88,
+   "16": 66
+  },
+  "within_6px": {
+   "1": 0,
+   "3": 0,
+   "5": 0,
+   "10": 0,
+   "16": 0
+  }
+ },
+ "rounds": [
+  {
+   "comp": 1,
+   "judge": [
+    2809,
+    1472
+   ],
+   "winner": [
+    2806,
+    1473
+   ],
+   "archetype": "aerial_header_duel",
+   "dominant_cue": null,
+   "offset_rule": null,
+   "panel_spread": null,
+   "quotes": [],
+   "loo": {
+    "pred": [
+     2165,
+     1105
+    ],
+    "err_px": 740.7
+   }
+  },
+  {
+   "comp": 2,
+   "judge": [
+    1965,
+    1002
+   ],
+   "winner": [
+    1970,
+    1002
+   ],
+   "archetype": "aerial_header_duel",
+   "dominant_cue": null,
+   "offset_rule": null,
+   "panel_spread": null,
+   "quotes": [],
+   "loo": {
+    "pred": [
+     2018,
+     1302
+    ],
+    "err_px": 304.9
+   }
+  },
+  {
+   "comp": 3,
+   "judge": [
+    1897,
+    1416
+   ],
+   "winner": [
+    1894,
+    1421
+   ],
+   "archetype": "aerial_header_duel",
+   "dominant_cue": null,
+   "offset_rule": null,
+   "panel_spread": null,
+   "quotes": [],
+   "loo": {
+    "pred": [
+     2504,
+     1353
+    ],
+    "err_px": 609.9
+   }
+  },
+  {
+   "comp": 4,
+   "judge": [
+    2210,
+    1469
+   ],
+   "winner": [
+    2210,
+    1471
+   ],
+   "archetype": "aerial_header_duel",
+   "dominant_cue": null,
+   "offset_rule": null,
+   "panel_spread": null,
+   "quotes": [],
+   "loo": {
+    "pred": [
+     2108,
+     1120
+    ],
+    "err_px": 363.9
+   }
+  },
+  {
+   "comp": 5,
+   "judge": [
+    2329,
+    1034
+   ],
+   "winner": [
+    2329,
+    1034
+   ],
+   "archetype": "aerial_header_duel",
+   "dominant_cue": null,
+   "offset_rule": null,
+   "panel_spread": null,
+   "quotes": [],
+   "loo": {
+    "pred": [
+     2400,
+     1170
+    ],
+    "err_px": 153.6
+   }
+  },
+  {
+   "comp": 6,
+   "judge": [
+    2534,
+    1116
+   ],
+   "winner": [
+    2534,
+    1115
+   ],
+   "archetype": "aerial_header_duel",
+   "dominant_cue": null,
+   "offset_rule": null,
+   "panel_spread": null,
+   "quotes": [],
+   "loo": {
+    "pred": [
+     2543,
+     1165
+    ],
+    "err_px": 49.6
+   }
+  },
+  {
+   "comp": 7,
+   "judge": [
+    2026,
+    915
+   ],
+   "winner": [
+    2024,
+    915
+   ],
+   "archetype": "aerial_header_duel",
+   "dominant_cue": null,
+   "offset_rule": null,
+   "panel_spread": null,
+   "quotes": [],
+   "loo": {
+    "pred": [
+     2314,
+     1223
+    ],
+    "err_px": 421.0
+   }
+  },
+  {
+   "comp": 8,
+   "judge": [
+    2180,
+    1402
+   ],
+   "winner": [
+    2180,
+    1402
+   ],
+   "archetype": "aerial_header_duel",
+   "dominant_cue": "attacker_eye_gaze",
+   "offset_rule": "above_and_ahead_of_forehead",
+   "panel_spread": null,
+   "quotes": [
+    {
+     "judge": "B",
+     "text": "And this jump with, um, the black the player in black suggests that the ball is a split second away from making contact with him."
+    },
+    {
+     "judge": "G",
+     "text": "But um yes, in terms of the the body action, it's close to his head."
+    }
+   ],
+   "loo": {
+    "pred": [
+     2340,
+     1159
+    ],
+    "err_px": 291.2
+   }
+  },
+  {
+   "comp": 9,
+   "judge": [
+    2022,
+    1026
+   ],
+   "winner": [
+    2021,
+    1025
+   ],
+   "archetype": "aerial_header_duel",
+   "dominant_cue": "attacker_eye_gaze",
+   "offset_rule": "ball_still_far_so_higher",
+   "panel_spread": [
+    281,
+    762
+   ],
+   "quotes": [
+    {
+     "judge": "A",
+     "text": "So by looking at that, I then looked at where the ball could possibly be."
+    },
+    {
+     "judge": "E",
+     "text": "So, he's he's already made the jump and the players are already sort of jostling to try to get the ball."
+    }
+   ],
+   "loo": {
+    "pred": [
+     2429,
+     1167
+    ],
+    "err_px": 430.7
+   }
+  },
+  {
+   "comp": 10,
+   "judge": [
+    2605,
+    1132
+   ],
+   "winner": [
+    2603,
+    1134
+   ],
+   "archetype": "aerial_header_duel",
+   "dominant_cue": "attacker_eye_gaze",
+   "offset_rule": "ball_close_so_lower",
+   "panel_spread": [
+    395,
+    294
+   ],
+   "quotes": [
+    {
+     "judge": "B",
+     "text": "I'm looking at the two players."
+    },
+    {
+     "judge": "D",
+     "text": "So the the players eyes where where the player in the green also the player in the yellow ball where their focus is."
+    }
+   ],
+   "loo": {
+    "pred": [
+     2496,
+     1318
+    ],
+    "err_px": 215.6
+   }
+  },
+  {
+   "comp": 11,
+   "judge": [
+    2317,
+    1324
+   ],
+   "winner": [
+    2317,
+    1323
+   ],
+   "archetype": "aerial_header_duel",
+   "dominant_cue": "attacker_eye_gaze",
+   "offset_rule": "between_contested_heads",
+   "panel_spread": [
+    198,
+    901
+   ],
+   "quotes": [
+    {
+     "judge": "D",
+     "text": "So, so for this, for this round, I went with mainly the the eyes."
+    },
+    {
+     "judge": "B",
+     "text": "I think it's already passed him due to the um where his eyes are located."
+    }
+   ],
+   "loo": {
+    "pred": [
+     2481,
+     1253
+    ],
+    "err_px": 178.7
+   }
+  },
+  {
+   "comp": 12,
+   "judge": [
+    2280,
+    1216
+   ],
+   "winner": [
+    2281,
+    1217
+   ],
+   "archetype": "aerial_header_duel",
+   "dominant_cue": "attacker_eye_gaze",
+   "offset_rule": "ball_close_so_lower",
+   "panel_spread": [
+    228,
+    124
+   ],
+   "quotes": [
+    {
+     "judge": "A",
+     "text": "Whereas the guy in black is at an angle trying to gain that advantage in terms of going at an angle towards the ball and where the two eyes meet."
+    },
+    {
+     "judge": "E",
+     "text": "Um, so I solely went off the eyes and the body language, especially of the guy in the yellow bib."
+    }
+   ],
+   "loo": {
+    "pred": [
+     2033,
+     1177
+    ],
+    "err_px": 250.0
+   }
+  },
+  {
+   "comp": 13,
+   "judge": [
+    2572,
+    913
+   ],
+   "winner": [
+    2572,
+    915
+   ],
+   "archetype": "aerial_header_duel",
+   "dominant_cue": "attacker_eye_gaze",
+   "offset_rule": null,
+   "panel_spread": [
+    456,
+    1327
+   ],
+   "quotes": [
+    {
+     "judge": "D",
+     "text": "The first one is attention, so where are the are the players' eyes?"
+    },
+    {
+     "judge": "J",
+     "text": "And also I can see from their their the language of their hands in terms of they're trying to jump up uh going into the challenge for the ball."
+    }
+   ],
+   "loo": {
+    "pred": [
+     2337,
+     1218
+    ],
+    "err_px": 385.5
+   }
+  },
+  {
+   "comp": 14,
+   "judge": [
+    2275,
+    1128
+   ],
+   "winner": [
+    2275,
+    1128
+   ],
+   "archetype": "aerial_header_duel",
+   "dominant_cue": "attacker_eye_gaze",
+   "offset_rule": null,
+   "panel_spread": [
+    272,
+    485
+   ],
+   "quotes": [
+    {
+     "judge": "H",
+     "text": "Um I think firstly if I look at the uh guy in the red bib uh his eyes where it's focused it it's upwards."
+    },
+    {
+     "judge": "B",
+     "text": "Um I think they still looking to challenge for the ball aerally."
+    }
+   ],
+   "loo": {
+    "pred": [
+     2133,
+     1257
+    ],
+    "err_px": 192.5
+   }
+  },
+  {
+   "comp": 15,
+   "judge": [
+    2331,
+    861
+   ],
+   "winner": [
+    2331,
+    863
+   ],
+   "archetype": "aerial_header_duel",
+   "dominant_cue": "attacker_eye_gaze",
+   "offset_rule": "ball_still_far_so_higher",
+   "panel_spread": [
+    516,
+    499
+   ],
+   "quotes": [
+    {
+     "judge": "D",
+     "text": "Uh so I used the eyes largely uh from both both players to you know track the flight of the ball."
+    },
+    {
+     "judge": "I",
+     "text": "Uh because the ball's descending and you know, you can see the players are embracing to control the the jump."
+    }
+   ],
+   "loo": {
+    "pred": [
+     2231,
+     1204
+    ],
+    "err_px": 357.1
+   }
+  },
+  {
+   "comp": 16,
+   "judge": [
+    2493,
+    1009
+   ],
+   "winner": [
+    2495,
+    1009
+   ],
+   "archetype": "aerial_header_duel",
+   "dominant_cue": "attacker_eye_gaze",
+   "offset_rule": "ball_still_far_so_higher",
+   "panel_spread": [
+    535,
+    706
+   ],
+   "quotes": [
+    {
+     "judge": "A",
+     "text": "And in terms of uh horizontally, if you're just looking at the two guys and >> I think we've lost him."
+    },
+    {
+     "judge": "H",
+     "text": "But um based on his body >> I think he's just freezing up there."
+    }
+   ],
+   "loo": {
+    "pred": [
+     2419,
+     1111
+    ],
+    "err_px": 125.9
+   }
+  },
+  {
+   "comp": 17,
+   "judge": [
+    2143,
+    975
+   ],
+   "winner": [
+    2142,
+    976
+   ],
+   "archetype": "aerial_header_duel",
+   "dominant_cue": null,
+   "offset_rule": null,
+   "panel_spread": null,
+   "quotes": [],
+   "loo": {
+    "pred": [
+     2339,
+     1093
+    ],
+    "err_px": 228.4
+   }
+  },
+  {
+   "comp": 18,
+   "judge": [
+    2150,
+    903
+   ],
+   "winner": [
+    2150,
+    903
+   ],
+   "archetype": "aerial_header_duel",
+   "dominant_cue": "attacker_eye_gaze",
+   "offset_rule": "ball_still_far_so_higher",
+   "panel_spread": [
+    365,
+    234
+   ],
+   "quotes": [
+    {
+     "judge": "H",
+     "text": "Well, again, we we start with the eyes of the players, uh both players."
+    },
+    {
+     "judge": "K",
+     "text": "The guy in the blue has an advantage because you can see he's jumping off his left leg if I'm not mistaken."
+    }
+   ],
+   "loo": {
+    "pred": [
+     2107,
+     1094
+    ],
+    "err_px": 196.3
+   }
+  },
+  {
+   "comp": 19,
+   "judge": [
+    2178,
+    650
+   ],
+   "winner": [
+    2178,
+    653
+   ],
+   "archetype": "aerial_header_duel",
+   "dominant_cue": "attacker_eye_gaze",
+   "offset_rule": "ball_close_so_lower",
+   "panel_spread": [
+    124,
+    300
+   ],
+   "quotes": [
+    {
+     "judge": "E",
+     "text": "Um hasn't started sort of like uh closing his eyes or like uh starting to pull his face as if impact's about to happen."
+    },
+    {
+     "judge": "J",
+     "text": "Um with his eye line I think um that is the the correct position of the ball."
+    }
+   ],
+   "loo": {
+    "pred": [
+     2105,
+     1056
+    ],
+    "err_px": 412.7
+   }
+  },
+  {
+   "comp": 20,
+   "judge": [
+    2031,
+    1315
+   ],
+   "winner": [
+    2032,
+    1316
+   ],
+   "archetype": "aerial_header_duel",
+   "dominant_cue": "attacker_eye_gaze",
+   "offset_rule": "between_contested_heads",
+   "panel_spread": [
+    329,
+    458
+   ],
+   "quotes": [
+    {
+     "judge": "D",
+     "text": "Number one was the eyeline of both both uh players."
+    },
+    {
+     "judge": "B",
+     "text": "I think the ball is slightly leaning towards the player in the blue that is or his body positioning is airborne."
+    }
+   ],
+   "loo": {
+    "pred": [
+     2028,
+     1082
+    ],
+    "err_px": 233.1
+   }
+  },
+  {
+   "comp": 21,
+   "judge": [
+    2296,
+    1063
+   ],
+   "winner": [
+    2296,
+    1063
+   ],
+   "archetype": "aerial_header_duel",
+   "dominant_cue": "attacker_eye_gaze",
+   "offset_rule": "ball_still_far_so_higher",
+   "panel_spread": [
+    350,
+    374
+   ],
+   "quotes": [
+    {
+     "judge": "A",
+     "text": "You could also say that that could be shoulderto-shoulder contact."
+    },
+    {
+     "judge": "D",
+     "text": "Uh so uh for this one I mainly use the eyes."
+    }
+   ],
+   "loo": {
+    "pred": [
+     2169,
+     1029
+    ],
+    "err_px": 131.6
+   }
+  },
+  {
+   "comp": 22,
+   "judge": [
+    2241,
+    1196
+   ],
+   "winner": [
+    2241,
+    1196
+   ],
+   "archetype": "aerial_header_duel",
+   "dominant_cue": "attacker_eye_gaze",
+   "offset_rule": null,
+   "panel_spread": null,
+   "quotes": [
+    {
+     "judge": "E",
+     "text": "Quite difficult this one just cuz you can't see the ground so you don't know who if they are off the ground in terms of timing of their jumps."
+    },
+    {
+     "judge": "K",
+     "text": "Um one, the direction in which the player in the black is looking um and the direction of the player in red where is looking."
+    }
+   ],
+   "loo": {
+    "pred": [
+     2169,
+     1055
+    ],
+    "err_px": 158.9
+   }
+  },
+  {
+   "comp": 23,
+   "judge": [
+    2062,
+    1412
+   ],
+   "winner": [
+    2061,
+    1412
+   ],
+   "archetype": "aerial_header_duel",
+   "dominant_cue": "attacker_eye_gaze",
+   "offset_rule": "between_contested_heads",
+   "panel_spread": [
+    248,
+    745
+   ],
+   "quotes": [
+    {
+     "judge": "A",
+     "text": "But what is also interesting with the eyes, you could see that the ball is slightly in front of them and not necessarily directly above them."
+    },
+    {
+     "judge": "I",
+     "text": "I think the body positioning and eye line, I think that is what determines, I guess, where the ball would be."
+    }
+   ],
+   "loo": {
+    "pred": [
+     2096,
+     1188
+    ],
+    "err_px": 226.3
+   }
+  },
+  {
+   "comp": 24,
+   "judge": [
+    2095,
+    1203
+   ],
+   "winner": [
+    2095,
+    1203
+   ],
+   "archetype": "aerial_header_duel",
+   "dominant_cue": null,
+   "offset_rule": null,
+   "panel_spread": null,
+   "quotes": [],
+   "loo": {
+    "pred": [
+     2199,
+     1169
+    ],
+    "err_px": 109.5
+   }
+  },
+  {
+   "comp": 25,
+   "judge": [
+    2369,
+    1011
+   ],
+   "winner": [
+    2369,
+    1012
+   ],
+   "archetype": "aerial_header_duel",
+   "dominant_cue": null,
+   "offset_rule": null,
+   "panel_spread": null,
+   "quotes": [],
+   "loo": {
+    "pred": [
+     2454,
+     1069
+    ],
+    "err_px": 102.8
+   }
+  },
+  {
+   "comp": 26,
+   "judge": [
+    2177,
+    1208
+   ],
+   "winner": [
+    2179,
+    1208
+   ],
+   "archetype": "aerial_header_duel",
+   "dominant_cue": null,
+   "offset_rule": null,
+   "panel_spread": null,
+   "quotes": [],
+   "loo": {
+    "pred": [
+     2172,
+     1079
+    ],
+    "err_px": 128.8
+   }
+  },
+  {
+   "comp": 27,
+   "judge": [
+    2152,
+    867
+   ],
+   "winner": [
+    2152,
+    868
+   ],
+   "archetype": "aerial_header_duel",
+   "dominant_cue": "attacker_eye_gaze",
+   "offset_rule": "between_contested_heads",
+   "panel_spread": null,
+   "quotes": [
+    {
+     "judge": "A",
+     "text": "And the body of the player in orange also tells me that he is lunging forward, so the ball is also slightly forward in between the two players."
+    },
+    {
+     "judge": "C",
+     "text": "What I did was I took the eye line of the yellow player directly upwards and then intersected with the eye line of the player in green."
+    }
+   ],
+   "loo": {
+    "pred": [
+     2267,
+     930
+    ],
+    "err_px": 131.3
+   }
+  },
+  {
+   "comp": 28,
+   "judge": [
+    2112,
+    1288
+   ],
+   "winner": [
+    2112,
+    1288
+   ],
+   "archetype": "aerial_header_duel",
+   "dominant_cue": "attacker_eye_gaze",
+   "offset_rule": "above_and_ahead_of_forehead",
+   "panel_spread": null,
+   "quotes": [
+    {
+     "judge": "E",
+     "text": "Looks to me like they are both standing once about to jump thus the ball a little bit further, but the facial expression tells me he's bracing for impact."
+    },
+    {
+     "judge": "D",
+     "text": "His [clears throat] his you know eye line is uh he's looking directly above him and that that guided me in terms of the line of the ball."
+    }
+   ],
+   "loo": {
+    "pred": [
+     2156,
+     1098
+    ],
+    "err_px": 195.4
+   }
+  }
+ ]
+}

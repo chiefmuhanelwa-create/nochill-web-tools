@@ -109,6 +109,23 @@ class Engine:
             return s / len(inner)
         best = max(((w, a) for w in self.W_GRID for a in (0, .5, 1)), key=lambda wa: loglik(*wa))
         self.w, self.alpha = best
+        # Context-aware calibration: how far the fused pick missed on the most similar past rounds, judged
+        # out-of-sample. lam is chosen the same way, so it stays 0 if the shift doesn't help.
+        self.inner_res = []
+        for r, L, b in inner:
+            px, py = soft_argmax(np.exp(self.fuse(self._heat_a(L, self.w), b, self.alpha)))
+            self.inner_res.append((r['judge'][0] - px, r['judge'][1] - py))
+        errs = {}
+        for lam in (0, .25, .5, .75, 1):
+            e = []
+            for i, (r, _, _) in enumerate(inner):
+                others = [j for j in range(len(inner)) if j != i]
+                nn = knn_index(r['tab'], [rows[j]['tab'] for j in others], 3)
+                sx = np.mean([self.inner_res[others[j]][0] for j in nn]); sy = np.mean([self.inner_res[others[j]][1] for j in nn])
+                rx, ry = self.inner_res[i]
+                e.append(math.hypot(rx - lam * sx, ry - lam * sy))
+            errs[lam] = float(np.median(e))
+        self.lam = min(errs, key=errs.get)
         self.b = OffsetRegressor().fit(rows)
         return self
 
@@ -117,28 +134,93 @@ class Engine:
         lp = alpha * heat_a + lb
         return lp - np.log(np.exp(lp - lp.max()).sum()) - lp.max()
 
-    def predict(self, feats, maps, tickets=(1, 5, 10, 16)):
+    def predict(self, feats, maps, tickets=(1, 3, 5, 10, 16)):
         row = {'tab': tabular(feats), 'maps': maps}
         layers = self._layers(row, self.pts, self.ratio, self.ratio_sd)
         a = self._heat_a(layers, self.w)
         b = self.b.predict(row['tab'])
         lp = self.fuse(a, b, self.alpha)
         p = np.exp(lp)
-        # Soft-argmax: the probability-weighted centre, steadier than the single highest cell.
-        q = p ** 2 / (p ** 2).sum()
-        px, py = float((q * GX).sum()), float((q * GY).sum())
-        return {'pred': (px, py), 'branch_b': b, 'heat': p, 'layers': layers, 'tab': row['tab'],
-                'tickets': {k: spread(p, k, (px, py)) for k in tickets}}
+        px, py = soft_argmax(p)
+        nn = knn_index(row['tab'], [r['tab'] for r in self.rows], 3)
+        shift = (self.lam * float(np.mean([self.inner_res[j][0] for j in nn])),
+                 self.lam * float(np.mean([self.inner_res[j][1] for j in nn])))
+        if self.lam:
+            px, py = px + shift[0], py + shift[1]
+            p = np.exp(-0.5 * ((GX - px) ** 2 + (GY - py) ** 2) / self.sigma_b ** 2) ** 0.3 * p
+            p /= p.sum()
+        return {'pred': (px, py), 'branch_b': b, 'heat': p, 'layers': layers, 'tab': row['tab'], 'calibration_shift': shift,
+                'neighbours': [self.rows[j]['comp'] for j in nn], 'archetype': archetype(feats),
+                'ellipse': ellipse(p, 0.90), 'tickets': {k: spread(p, k, (px, py)) for k in tickets}}
 
 
-def spread(p, k, centre):
-    """k tickets placed by probability-weighted k-means, so each covers its own share of the likely area."""
+def soft_argmax(p):
+    """The probability-weighted centre (sharpened), steadier than the single highest cell."""
+    q = p ** 2 / (p ** 2).sum()
+    return float((q * GX).sum()), float((q * GY).sum())
+
+
+def knn_index(tab, tabs, k):
+    keys = ['lean', 'pitch', 'top_y', 'spread_x', 'n_players']
+    M = np.array([[t[c] for c in keys] for t in tabs])
+    sd = M.std(0) + 1e-9
+    d = np.sqrt((((M - np.array([tab[c] for c in keys])) / sd) ** 2).sum(1))
+    return list(np.argsort(d)[:k])
+
+
+def hpd_mask(p, mass):
+    """Cells inside the smallest region holding `mass` of the probability."""
+    flat = np.sort(p.ravel())[::-1]
+    cut = flat[np.searchsorted(np.cumsum(flat), mass * flat.sum())]
+    return p >= cut
+
+
+def ellipse(p, mass):
+    """The confidence ellipse of the surface: its centre, half-axes and angle, from the weighted covariance."""
+    w = p / p.sum()
+    mx, my = (w * GX).sum(), (w * GY).sum()
+    cov = np.array([[(w * (GX - mx) ** 2).sum(), (w * (GX - mx) * (GY - my)).sum()],
+                    [(w * (GX - mx) * (GY - my)).sum(), (w * (GY - my) ** 2).sum()]])
+    vals, vecs = np.linalg.eigh(cov)
+    k = -2 * math.log(1 - mass)          # chi-square, 2 degrees of freedom
+    return {'cx': float(mx), 'cy': float(my), 'a': float(math.sqrt(vals[1] * k)), 'b': float(math.sqrt(vals[0] * k)),
+            'angle_deg': float(math.degrees(math.atan2(vecs[1][1], vecs[0][1])))}
+
+
+def archetype(feats):
+    ps = sorted(feats['players'], key=lambda q: q['head'][1])
+    if len(ps) >= 2 and abs(ps[0]['head'][0] - ps[1]['head'][0]) < 1200:
+        # Judges say the ball goes nearer whoever gets up first; the higher head is our proxy for that.
+        return {'name': 'aerial_header_duel', 'label': 'Contested aerial header',
+                'advantage_head': ps[0]['head'], 'advantage_margin_px': round(ps[1]['head'][1] - ps[0]['head'][1])}
+    if ps:
+        return {'name': 'uncontested_header', 'label': 'Single player under the ball', 'advantage_head': ps[0]['head'],
+                'advantage_margin_px': None}
+    return {'name': 'unknown', 'label': 'No players found', 'advantage_head': None, 'advantage_margin_px': None}
+
+
+def spread(p, k, centre, mass=0.90):
+    """k tickets by probability-weighted k-means inside the 90% region, then pushed apart until no two sit
+    closer than the spacing a fair share of that area allows (Poisson-disk style), so none is wasted."""
     if k == 1:
         return [centre]
-    mask = p > p.max() * 1e-3
+    mask = hpd_mask(p, mass)
     pts = np.column_stack([GX[mask], GY[mask]])
+    if len(pts) < k:
+        mask = p > 0; pts = np.column_stack([GX[mask], GY[mask]])
     km = KMeans(n_clusters=k, n_init=4, random_state=0).fit(pts, sample_weight=p[mask])
-    c = km.cluster_centers_
+    c = km.cluster_centers_.copy()
+    d_min = 0.8 * math.sqrt(mask.sum() * GRID * GRID / (k * math.pi))
+    for _ in range(50):
+        moved = False
+        for i in range(k):
+            for j in range(i + 1, k):
+                v = c[j] - c[i]; d = float(np.hypot(*v)) or 1e-6
+                if d < d_min:
+                    push = (d_min - d) / 2 * v / d
+                    c[i] -= push; c[j] += push; moved = True
+        if not moved:
+            break
     order = np.argsort(-np.bincount(km.labels_, weights=p[mask], minlength=k))
     return [(float(c[i][0]), float(c[i][1])) for i in order]
 
