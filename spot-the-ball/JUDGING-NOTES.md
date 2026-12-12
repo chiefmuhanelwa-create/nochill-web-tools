@@ -118,3 +118,26 @@ Scripts are in `study/`. They need `pip install mediapipe opencv-python-headless
 **Competition 29 with it:** the face lean is −0.13 (green bib) and −0.74 (orange). That gives X 1812, Y 799. Caution: the lean of −0.43 is past anything in rounds 12–28 (−0.39 to +0.30), and it was read from a phone screenshot, not the full image. The nearest case is Competition 28, where the judges went directly above the left player. On Competition 29, that would be X 2073.
 
 **On the board:** tap each player's eyes, then press "Read face direction". The board loads the same MediaPipe face model in the browser, which needs internet the first time. It draws each face's lean and an orange guess. On Competition 28 it read the same leans as the study (−0.063 and −0.720). On the Competition 29 phone screenshot it read −0.12 and −0.80, which gives X 1783, Y 799. The Python study got X 1812 from the same screenshot, so small images move the answer by about 30 px.
+
+## Replay of comps 1–28 through the board (study/backtest.py)
+
+**Board as shipped, every round.** No round within 6 px. Closest: comp 21 (54 px), comp 12 (75), comps 6 and 25 (80).
+Worst: comp 3 (615), comp 1 (474). Comps 12–28 were used to set its numbers, so their scores flatter it.
+
+**Honest scores** (a round is never used to predict itself):
+
+| Test | Board rule | Past-average baseline |
+|---|---|---|
+| Each round from the other 27 | 243 px | 250 px |
+| Rounds 12–28 from earlier rounds | 239 px | 174 px |
+| Rounds 18–28 from rounds 12 onward | 147 px | 199 px |
+
+**What the replay taught.**
+- The face-lean link holds in both halves: r 0.95 in comps 1–11, r 0.89 in 12–28. Same slope, roughly.
+- The offset moved. In 1–11 the judges sat about 270 px left of where 12–28 would put them.
+  Mix the two eras and the rule gets worse than the baseline. Fit on recent rounds only and it beats it.
+- Fix tested: slope from all rounds, offset from the last 6 rounds. Rounds 18–28: 123 px (left–right 62).
+  The shipped board: 147 px (left–right 68). 11 rounds, a few rounds' difference. Not a clear win, so the board is unchanged.
+- Height is now the bigger error: up–down misses 120–145 px vs left–right 60–100. The judges' height ratio
+  ran from 0.37 to 0.73. Nothing tested predicts it: a straight line on eye height, head pitch, recent rounds only.
+- Zero rounds within 6 px under any version. Zero within 50 px under the board.
