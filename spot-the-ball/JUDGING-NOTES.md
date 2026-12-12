@@ -1,49 +1,59 @@
 # How Dream Drive judges Spot the Ball
 
-Source: Dream Drive's own YouTube channel (@dreamdrivesa). I transcribed 23 videos: 20 "Judging Competition" videos (competitions 8–28) and 3 explainer shorts. Competition 17's video is private. dreamdrive.co.za could not be read from this session, so nothing here comes from their terms and conditions.
+Sources:
+- 20 judging videos and 3 explainer shorts from Dream Drive's YouTube channel (@dreamdrivesa)
+- dreamdrive.co.za: How it works, FAQs, Terms of Play, and the result pages for competitions 1–28 (`/pages/comp-NN-result`)
 
 ## The rule that decides everything
 
-**The winning spot is the plain average of five judges' picks.** It is not where the ball really was.
+**The winning spot (the "Judges' Position") is the plain average of five judges' picks.** It is not where the ball really was.
 
-- Five judges each place the centre of the ball alone, through a secure link, in a recorded session. None of them sees the others' picks. (Comp 28, 27.)
-- Their five X/Y coordinates are averaged. In the 9 rounds where all five picks were read out clearly, the announced winning spot is the exact average every time.
-- The panel is allowed to drop an outlier. In every round transcribed, nobody was dropped. (Comp 28: "We're not going to omit anyone's choice.")
-- An independent attorney watches and confirms there was no collusion.
-- Closest ticket to that average wins the car or the cash. Close tickets get runner-up prizes or "Dream Miles". (Explainer shorts.)
+- Five judges each place the centre of the ball alone, in a recorded session. None sees the others' picks.
+- The five X/Y coordinates are averaged. In 9 of the 10 videos where all five picks were read out clearly, the winning spot is the exact average. The odd one out was garbled in the transcript.
+- The panel may drop an outlier. In every round transcribed, nobody was dropped.
+- A legal representative and a Dream Drive representative oversee it (Terms, clause 7).
 
-So the game is: **guess the average of five people's guesses.**
+## The rules, from the Terms of Play
 
-## Who the judges are
+- **The game:** "using your skill to select a pixel closest to that chosen by a panel of Judges."
+- **Winning:** the entry with the shortest straight-line distance to the Judges' Position wins the car it was linked to.
+- **Tickets:** at most 100 paid tickets per person, per competition. Multiple accounts are banned.
+- **Ties:** first, the tied players' other tickets are compared, and the one with the closer next-best ticket wins. If that doesn't settle it, the judges vote on the tied picks. If the vote is tied too, there's a new image.
+- **Cash alternative:** 80% of the car's stated market value, paid within 6 months.
+- **Results:** judging within 12 hours of close. Winners announced within 48 hours.
+- **Not allowed:** "automated tools, bots, or scripts to submit entries." The study board submits nothing — you still place every ticket by hand — so it isn't that. Be aware the rule exists.
+- **Age:** you must be 18 or older and a South African resident.
 
-The panel changes every round, drawn from a recurring pool of about 15 names: ex-PSL and Bafana players, Banyana players, coaches and performance analysts. You don't know who's on the panel until the judging video comes out.
+## The image
 
-## How they decide — in their own words, the same three things every time
+Every game image is **4416 × 3336 pixels**. The result pages say so (`SRC_W = 4416; SRC_H = 3336`).
 
-1. **Eye lines.** Every judge starts here. They use the same line tool you have, draw a line from each player's eyes and look where the lines cross.
-   - "If you use the line tool where the yellow player and the black player looking, then I ended up with those coordinates." (Comp 28)
-   - When a player looks straight up, they use him for left–right and the other player for height. (Comp 28, 21, 14, 12)
-2. **Who is winning the ball.** They pick the player who is attacking it — up first, arms set, more aggressive — and put the ball closer to him. The player who's late or "just contesting" counts less.
-3. **How close is the ball (height).** Read from faces and bodies:
-   - Tense face, mouth tight, eyes narrowing, bracing = ball is close, so the pick goes lower.
-   - Relaxed face, wide open eyes, no contact yet = ball is further away, so the pick goes higher.
-   - "When the ball is further up, the eyeballs are a little bit bigger. And as it gets lower, the eyeballs get smaller." (Comp 9)
-   - Is the player going up or coming down? Hair hanging down = rising. Hair lifting = falling. (Comp 18, 16)
+## What the published results show (25 competitions)
 
-## What the numbers show
+| | Lowest | Highest | Average | Image centre |
+|---|---|---|---|---|
+| Judges' X | 1897 | 2809 | 2238 | 2208 |
+| Judges' Y | 650 | 1472 | 1131 | 1668 |
 
-| | Lowest | Highest | Average |
-|---|---|---|---|
-| Winning X (20 rounds) | 2022 | 2605 | 2247 |
-| Winning Y (17 rounds readable) | 650 | 1412 | 1086 |
+- **Left–right:** the ball sits close to the middle of the image, between 43% and 64% across.
+- **Height:** it's almost always in the upper half, about a third of the way down on average. Y is measured from the top.
+- **Spread:** 17 of 25 Judges' Positions are within 300 pixels of the average spot.
 
-- **Left–right is the easy part.** Inside one round, the five judges' X picks spread about 120–540 pixels.
-- **Height is where they disagree.** Their Y picks spread about 230–750 pixels. Your entry is most likely to lose on height.
-- Across 20 rounds, the winning X has never fallen outside 2022–2605. If your eye lines put you far outside that band, recheck them.
-- Y is measured from the top of the image. A smaller Y means higher up.
+## How close the winners were
 
-## What I can't tell you
+**The winning ticket was 0 to 6 pixels from the Judges' Position in every competition. The average was 1.5 pixels. 8 of 25 winners hit the exact pixel.**
 
-- The size of the game image in pixels. The X/Y numbers only line up with the past winning spots if your image is the same full size.
-- Their terms and conditions, entry price or how ties are split. That's on dreamdrive.co.za, which this session couldn't reach.
-- Whether this improves your odds enough to justify the spend. Every round has thousands of entries and only one car.
+The judges themselves disagree by 120–750 pixels within one round. So:
+
+- **Skill gets you into the zone.** Eye lines, the attacking player and the facial cues put you within a few hundred pixels of the average.
+- **The zone is far bigger than the win.** To win, you have to be within about 3 pixels, and someone in the field almost always is. That last step depends on how many tickets are spread across the zone, not on reading the image better.
+
+## How the judges read the image (their own words)
+
+1. **Eye lines.** They draw lines from each player's eyes with the same line tool you have and look where they cross. When one player looks straight up, they use him for left–right and the other player for height.
+2. **Who is winning the ball.** The ball goes closer to the attacking player: up first, arms set, aggressive. The late player counts less.
+3. **How close the ball is.** A tense face, a tight mouth and narrowing eyes mean close, so they go lower. A relaxed face and wide-open eyes mean far, so they go higher. Hair hanging down means the player is still rising. "When the ball is further up, the eyeballs are a little bit bigger." (Comp 9)
+
+## Training the board
+
+Each result page has the game image with the Judges' Position on it, in an interactive viewer. To train the board, screenshot the whole image from a result page (not cropped), load it, draw the sight lines, and mark the Judges' Position as "Judges' ball". 25 rounds are available.

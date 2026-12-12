@@ -68,7 +68,7 @@
       <div><span style="background:var(--green)"></span>Adjusted by past judges</div>
       <div><span style="background:var(--red)"></span>Judges' ball (past)</div>
       <div><span style="background:var(--blue)"></span>My entry (past)</div>
-      <div><span style="background:#c77dff"></span>Dream Drive winning spots, comps 8–28</div>
+      <div><span style="background:#c77dff"></span>Judges' Position, comps 1–28 (from result pages)</div>
     </div>
     <div id="result" class="stat"></div>
 
@@ -93,9 +93,9 @@
 const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
 const magEl = document.getElementById('mag'), magcv = document.getElementById('magcv'), mctx = magcv.getContext('2d');
 let img = null, mode = 'line', pending = null, magOn = false, pastOn = true;
-// Winning X/Y read out in Dream Drive's published judging videos (YouTube @dreamdrivesa). Y is null where the transcript garbled it.
-// Pixel coordinates on the full-size game image, Y measured from the top.
-const PAST = [[8,2180,1402],[9,2022,1026],[10,2605,1132],[11,2317,null],[12,2280,null],[13,2572,913],[14,2275,null],[15,2331,861],[16,2493,1009],[18,2150,903],[19,2178,650],[20,2031,1315],[21,2296,1063],[22,2241,1196],[23,2062,1412],[24,2095,1203],[25,2369,1011],[26,2177,1208],[27,2152,867],[28,2112,1288]];
+// Judges' Position for every competition with a published result page (dreamdrive.co.za/pages/comp-NN-result).
+// Pixel coordinates on the 4416 x 3336 game image, Y measured from the top.
+const PAST = [[1,2809,1472],[2,1965,1002],[3,1897,1416],[4,2210,1469],[5,2329,1034],[6,2534,1116],[7,2026,915],[8,2180,1402],[10,2605,1132],[12,2280,1216],[14,2275,1128],[15,2331,861],[16,2493,1009],[17,2143,975],[18,2150,903],[19,2178,650],[20,2031,1315],[21,2296,1063],[22,2241,1196],[23,2062,1412],[24,2095,1203],[25,2369,1011],[26,2177,1208],[27,2152,867],[28,2112,1288]];
 document.getElementById('pastBtn').onclick = function () { pastOn = !pastOn; this.textContent = 'Past winning spots: ' + (pastOn ? 'on' : 'off'); this.classList.toggle('on', pastOn); draw(); };
 // Coordinates are stored as fractions of image width/height so rounds with different image sizes can be compared.
 let marks = { lines: [], judged: null, mine: null };
@@ -245,11 +245,10 @@ function draw() {
     if (bz) dot({ x: c.x + bz.dx, y: c.y + bz.dy }, '#3ddc84');
   }
   if (pastOn) {
-    // Only meaningful if this image is the same full size as Dream Drive's game images; past X never fell outside 2022–2605.
+    // Scaled from Dream Drive's 4416 x 3336 game image, so a screenshot or resized copy still lines up as long as it isn't cropped.
     ctx.strokeStyle = 'rgba(199,125,255,.9)'; ctx.lineWidth = 1;
     for (const [c, x, y] of PAST) {
-      const q = { x: x / img.width * cv.width, y: y === null ? null : y / img.height * cv.height };
-      if (y === null) { ctx.setLineDash([4, 4]); ctx.beginPath(); ctx.moveTo(q.x, 0); ctx.lineTo(q.x, cv.height); ctx.stroke(); ctx.setLineDash([]); continue; }
+      const q = { x: x / 4416 * cv.width, y: y / 3336 * cv.height };
       ctx.beginPath(); ctx.arc(q.x, q.y, 5, 0, Math.PI * 2); ctx.fillStyle = 'rgba(199,125,255,.85)'; ctx.fill();
       ctx.fillStyle = '#fff'; ctx.font = '10px system-ui'; ctx.fillText(c, q.x + 6, q.y - 4);
     }
@@ -265,10 +264,10 @@ function renderSide(c, bz) {
   if (!img) { el.innerHTML = ''; }
   else if (!c) el.innerHTML = `<span class="hint">Draw at least 2 sight lines. You have ${marks.lines.length}.</span>`;
   else {
-    const X = Math.round(c.x * img.width), Y = Math.round(c.y * img.height);
+    const X = Math.round(c.x * 4416), Y = Math.round(c.y * 3336);
     let h = `Lines meet at <b>X ${X}, Y ${Y}</b> (${pct(c.x)} across, ${pct(c.y)} down).<br>`;
-    h += `<span class="hint">Image is ${img.width} × ${img.height} px. Past winning spots only line up if this is the full-size game image.</span><br>`;
-    if (X < 2022 || X > 2605) h += `<span style="color:var(--red)">X ${X} is outside every past winning X (2022–2605). Check your lines.</span><br>`;
+    h += `<span class="hint">X/Y are on Dream Drive's 4416 × 3336 scale. Your image must be the whole game image, not cropped.</span><br>`;
+    if (X < 1897 || X > 2809 || Y < 650 || Y > 1472) h += `<span style="color:var(--red)">X ${X}, Y ${Y} is outside every past Judges' Position (X 1897–2809, Y 650–1472). Check your lines.</span><br>`;
     h += `Lines used: ${marks.lines.length}. Disagreement circle: ${pct(c.spread)} of image height — smaller means the players agree.<br>`;
     if (c.behind) h += `<span style="color:var(--red)">${c.behind} line(s) point away from this spot. That player is probably watching something else — undo or lower their strength.</span><br>`;
     if (bz) h += `Adjusted by ${bz.n} past round(s): <b>${pct(c.x + bz.dx)}</b> across, <b>${pct(c.y + bz.dy)}</b> down.`;
